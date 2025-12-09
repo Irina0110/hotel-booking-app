@@ -1,0 +1,695 @@
+  [1m[35m (123.4ms)[0m  [1m[35mCREATE DATABASE "graph_ql_development" ENCODING = 'unicode' /*application='GraphQl'*/[0m
+  [1m[35mSQL (0.3ms)[0m  [1m[35mSET search_path TO public /*application='GraphQl'*/[0m
+  [1m[35m (124.4ms)[0m  [1m[35mCREATE DATABASE "graph_ql" ENCODING = 'unicode' /*application='GraphQl'*/[0m
+  [1m[35mSQL (0.2ms)[0m  [1m[35mSET search_path TO public /*application='GraphQl'*/[0m
+  [1m[35m (141.2ms)[0m  [1m[35mCREATE DATABASE "graph_ql_test" ENCODING = 'unicode' /*application='GraphQl'*/[0m
+  [1m[35mSQL (0.6ms)[0m  [1m[35mSET search_path TO public /*application='GraphQl'*/[0m
+  [1m[35m (11.9ms)[0m  [1m[35mCREATE TABLE "schema_migrations" ("version" character varying NOT NULL PRIMARY KEY) /*application='GraphQl'*/[0m
+  [1m[35m (4.0ms)[0m  [1m[35mCREATE TABLE "ar_internal_metadata" ("key" character varying NOT NULL PRIMARY KEY, "value" character varying, "created_at" timestamp(6) NOT NULL, "updated_at" timestamp(6) NOT NULL) /*application='GraphQl'*/[0m
+  [1m[35m (0.4ms)[0m  [1m[34mSELECT pg_try_advisory_lock(751921114351976940) /*application='GraphQl'*/[0m
+  [1m[36mActiveRecord::SchemaMigration Load (0.9ms)[0m  [1m[34mSELECT "schema_migrations"."version" FROM "schema_migrations" ORDER BY "schema_migrations"."version" ASC /*application='GraphQl'*/[0m
+  [1m[36mActiveRecord::InternalMetadata Load (0.8ms)[0m  [1m[34mSELECT * FROM "ar_internal_metadata" WHERE "ar_internal_metadata"."key" = 'environment' ORDER BY "ar_internal_metadata"."key" ASC LIMIT 1 /*application='GraphQl'*/[0m
+  [1m[36mActiveRecord::InternalMetadata Create (1.5ms)[0m  [1m[32mINSERT INTO "ar_internal_metadata" ("key", "value", "created_at", "updated_at") VALUES ('environment', 'development', '2025-11-20 08:48:04.040606', '2025-11-20 08:48:04.040608') RETURNING "key" /*application='GraphQl'*/[0m
+Migrating to CreateHotels (20251120083542)
+  [1m[36mTRANSACTION (2.5ms)[0m  [1m[35mBEGIN /*application='GraphQl'*/[0m
+  [1m[35m (54.3ms)[0m  [1m[35mCREATE TABLE "hotels" ("id" bigserial primary key, "name" character varying, "address" character varying, "city" character varying, "country" character varying, "rating" integer, "created_at" timestamp(6) NOT NULL, "updated_at" timestamp(6) NOT NULL) /*application='GraphQl'*/[0m
+  [1m[36mActiveRecord::SchemaMigration Create (0.7ms)[0m  [1m[32mINSERT INTO "schema_migrations" ("version") VALUES ('20251120083542') RETURNING "version" /*application='GraphQl'*/[0m
+  [1m[36mTRANSACTION (0.9ms)[0m  [1m[35mCOMMIT /*application='GraphQl'*/[0m
+Migrating to CreateRooms (20251120083543)
+  [1m[36mTRANSACTION (0.5ms)[0m  [1m[35mBEGIN /*application='GraphQl'*/[0m
+  [1m[35m (11.7ms)[0m  [1m[35mCREATE TABLE "rooms" ("id" bigserial primary key, "hotel_id" bigint NOT NULL, "room_number" character varying, "room_type" character varying, "price" decimal(10,2), "capacity" integer, "description" text, "created_at" timestamp(6) NOT NULL, "updated_at" timestamp(6) NOT NULL, CONSTRAINT "fk_rails_cae2c0f55d"
+FOREIGN KEY ("hotel_id")
+  REFERENCES "hotels" ("id")
+) /*application='GraphQl'*/[0m
+  [1m[35m (1.4ms)[0m  [1m[35mCREATE INDEX "index_rooms_on_hotel_id" ON "rooms" ("hotel_id") /*application='GraphQl'*/[0m
+  [1m[36mActiveRecord::SchemaMigration Create (0.3ms)[0m  [1m[32mINSERT INTO "schema_migrations" ("version") VALUES ('20251120083543') RETURNING "version" /*application='GraphQl'*/[0m
+  [1m[36mTRANSACTION (0.4ms)[0m  [1m[35mCOMMIT /*application='GraphQl'*/[0m
+Migrating to CreateGuests (20251120083544)
+  [1m[36mTRANSACTION (0.7ms)[0m  [1m[35mBEGIN /*application='GraphQl'*/[0m
+  [1m[35m (6.2ms)[0m  [1m[35mCREATE TABLE "guests" ("id" bigserial primary key, "first_name" character varying, "last_name" character varying, "email" character varying, "phone" character varying, "created_at" timestamp(6) NOT NULL, "updated_at" timestamp(6) NOT NULL) /*application='GraphQl'*/[0m
+  [1m[36mActiveRecord::SchemaMigration Create (0.3ms)[0m  [1m[32mINSERT INTO "schema_migrations" ("version") VALUES ('20251120083544') RETURNING "version" /*application='GraphQl'*/[0m
+  [1m[36mTRANSACTION (0.9ms)[0m  [1m[35mCOMMIT /*application='GraphQl'*/[0m
+Migrating to CreateBookings (20251120083545)
+  [1m[36mTRANSACTION (0.4ms)[0m  [1m[35mBEGIN /*application='GraphQl'*/[0m
+  [1m[35m (10.0ms)[0m  [1m[35mCREATE TABLE "bookings" ("id" bigserial primary key, "room_id" bigint NOT NULL, "guest_id" bigint NOT NULL, "check_in" date, "check_out" date, "status" character varying, "total_price" decimal(10,2), "created_at" timestamp(6) NOT NULL, "updated_at" timestamp(6) NOT NULL, CONSTRAINT "fk_rails_4fe21eabc6"
+FOREIGN KEY ("room_id")
+  REFERENCES "rooms" ("id")
+, CONSTRAINT "fk_rails_e6267ecbed"
+FOREIGN KEY ("guest_id")
+  REFERENCES "guests" ("id")
+) /*application='GraphQl'*/[0m
+  [1m[35m (3.4ms)[0m  [1m[35mCREATE INDEX "index_bookings_on_room_id" ON "bookings" ("room_id") /*application='GraphQl'*/[0m
+  [1m[35m (1.5ms)[0m  [1m[35mCREATE INDEX "index_bookings_on_guest_id" ON "bookings" ("guest_id") /*application='GraphQl'*/[0m
+  [1m[36mActiveRecord::SchemaMigration Create (0.4ms)[0m  [1m[32mINSERT INTO "schema_migrations" ("version") VALUES ('20251120083545') RETURNING "version" /*application='GraphQl'*/[0m
+  [1m[36mTRANSACTION (0.8ms)[0m  [1m[35mCOMMIT /*application='GraphQl'*/[0m
+  [1m[35m (0.9ms)[0m  [1m[34mSELECT pg_advisory_unlock(751921114351976940) /*application='GraphQl'*/[0m
+  [1m[36mActiveRecord::SchemaMigration Load (0.4ms)[0m  [1m[34mSELECT "schema_migrations"."version" FROM "schema_migrations" ORDER BY "schema_migrations"."version" ASC /*application='GraphQl'*/[0m
+  [1m[35mSQL (0.1ms)[0m  [1m[35mSET search_path TO public /*application='GraphQl'*/[0m
+  [1m[36mActiveRecord::SchemaMigration Load (0.8ms)[0m  [1m[34mSELECT "schema_migrations"."version" FROM "schema_migrations" ORDER BY "schema_migrations"."version" ASC /*application='GraphQl'*/[0m
+  [1m[36mBooking Load (26.1ms)[0m  [1m[34mSELECT "bookings".* FROM "bookings" /*application='GraphQl'*/[0m
+  [1m[36mRoom Load (1.7ms)[0m  [1m[34mSELECT "rooms".* FROM "rooms" /*application='GraphQl'*/[0m
+  [1m[36mGuest Load (1.1ms)[0m  [1m[34mSELECT "guests".* FROM "guests" /*application='GraphQl'*/[0m
+  [1m[36mHotel Load (1.0ms)[0m  [1m[34mSELECT "hotels".* FROM "hotels" /*application='GraphQl'*/[0m
+  [1m[36mTRANSACTION (0.2ms)[0m  [1m[35mBEGIN /*application='GraphQl'*/[0m
+  [1m[36mHotel Create (2.0ms)[0m  [1m[32mINSERT INTO "hotels" ("name", "address", "city", "country", "rating", "created_at", "updated_at") VALUES ('Grand Hotel Moscow', 'Kremlin Square 1', 'Moscow', 'Russia', 5, '2025-11-20 08:48:08.561899', '2025-11-20 08:48:08.561899') RETURNING "id" /*application='GraphQl'*/[0m
+  [1m[36mTRANSACTION (0.7ms)[0m  [1m[35mCOMMIT /*application='GraphQl'*/[0m
+  [1m[36mTRANSACTION (0.1ms)[0m  [1m[35mBEGIN /*application='GraphQl'*/[0m
+  [1m[36mHotel Create (0.8ms)[0m  [1m[32mINSERT INTO "hotels" ("name", "address", "city", "country", "rating", "created_at", "updated_at") VALUES ('Seaside Resort', 'Beach Road 123', 'Sochi', 'Russia', 4, '2025-11-20 08:48:08.566004', '2025-11-20 08:48:08.566004') RETURNING "id" /*application='GraphQl'*/[0m
+  [1m[36mTRANSACTION (0.3ms)[0m  [1m[35mCOMMIT /*application='GraphQl'*/[0m
+  [1m[36mTRANSACTION (0.1ms)[0m  [1m[35mBEGIN /*application='GraphQl'*/[0m
+  [1m[36mHotel Create (0.8ms)[0m  [1m[32mINSERT INTO "hotels" ("name", "address", "city", "country", "rating", "created_at", "updated_at") VALUES ('City Center Hotel', 'Main Street 456', 'Saint Petersburg', 'Russia', 3, '2025-11-20 08:48:08.568044', '2025-11-20 08:48:08.568044') RETURNING "id" /*application='GraphQl'*/[0m
+  [1m[36mTRANSACTION (0.2ms)[0m  [1m[35mCOMMIT /*application='GraphQl'*/[0m
+  [1m[36mTRANSACTION (0.2ms)[0m  [1m[35mBEGIN /*application='GraphQl'*/[0m
+  [1m[36mRoom Exists? (1.6ms)[0m  [1m[34mSELECT 1 AS one FROM "rooms" WHERE "rooms"."room_number" = '101' AND "rooms"."hotel_id" = 1 LIMIT 1 /*application='GraphQl'*/[0m
+  [1m[36mRoom Create (1.1ms)[0m  [1m[32mINSERT INTO "rooms" ("hotel_id", "room_number", "room_type", "price", "capacity", "description", "created_at", "updated_at") VALUES (1, '101', 'Standard', 5000.0, 2, 'Cozy standard room with city view', '2025-11-20 08:48:08.585287', '2025-11-20 08:48:08.585287') RETURNING "id" /*application='GraphQl'*/[0m
+  [1m[36mTRANSACTION (0.2ms)[0m  [1m[35mCOMMIT /*application='GraphQl'*/[0m
+  [1m[36mTRANSACTION (0.1ms)[0m  [1m[35mBEGIN /*application='GraphQl'*/[0m
+  [1m[36mRoom Exists? (1.2ms)[0m  [1m[34mSELECT 1 AS one FROM "rooms" WHERE "rooms"."room_number" = '201' AND "rooms"."hotel_id" = 1 LIMIT 1 /*application='GraphQl'*/[0m
+  [1m[36mRoom Create (0.7ms)[0m  [1m[32mINSERT INTO "rooms" ("hotel_id", "room_number", "room_type", "price", "capacity", "description", "created_at", "updated_at") VALUES (1, '201', 'Deluxe', 8000.0, 2, 'Spacious deluxe room with balcony', '2025-11-20 08:48:08.589563', '2025-11-20 08:48:08.589563') RETURNING "id" /*application='GraphQl'*/[0m
+  [1m[36mTRANSACTION (0.2ms)[0m  [1m[35mCOMMIT /*application='GraphQl'*/[0m
+  [1m[36mTRANSACTION (0.2ms)[0m  [1m[35mBEGIN /*application='GraphQl'*/[0m
+  [1m[36mRoom Exists? (1.5ms)[0m  [1m[34mSELECT 1 AS one FROM "rooms" WHERE "rooms"."room_number" = '301' AND "rooms"."hotel_id" = 1 LIMIT 1 /*application='GraphQl'*/[0m
+  [1m[36mRoom Create (0.6ms)[0m  [1m[32mINSERT INTO "rooms" ("hotel_id", "room_number", "room_type", "price", "capacity", "description", "created_at", "updated_at") VALUES (1, '301', 'Suite', 15000.0, 4, 'Luxurious suite with living room', '2025-11-20 08:48:08.593786', '2025-11-20 08:48:08.593786') RETURNING "id" /*application='GraphQl'*/[0m
+  [1m[36mTRANSACTION (0.3ms)[0m  [1m[35mCOMMIT /*application='GraphQl'*/[0m
+  [1m[36mTRANSACTION (0.2ms)[0m  [1m[35mBEGIN /*application='GraphQl'*/[0m
+  [1m[36mRoom Exists? (1.1ms)[0m  [1m[34mSELECT 1 AS one FROM "rooms" WHERE "rooms"."room_number" = '101' AND "rooms"."hotel_id" = 2 LIMIT 1 /*application='GraphQl'*/[0m
+  [1m[36mRoom Create (0.7ms)[0m  [1m[32mINSERT INTO "rooms" ("hotel_id", "room_number", "room_type", "price", "capacity", "description", "created_at", "updated_at") VALUES (2, '101', 'Standard', 4000.0, 2, 'Standard room with sea view', '2025-11-20 08:48:08.597230', '2025-11-20 08:48:08.597230') RETURNING "id" /*application='GraphQl'*/[0m
+  [1m[36mTRANSACTION (0.3ms)[0m  [1m[35mCOMMIT /*application='GraphQl'*/[0m
+  [1m[36mTRANSACTION (0.2ms)[0m  [1m[35mBEGIN /*application='GraphQl'*/[0m
+  [1m[36mRoom Exists? (0.8ms)[0m  [1m[34mSELECT 1 AS one FROM "rooms" WHERE "rooms"."room_number" = '201' AND "rooms"."hotel_id" = 2 LIMIT 1 /*application='GraphQl'*/[0m
+  [1m[36mRoom Create (0.5ms)[0m  [1m[32mINSERT INTO "rooms" ("hotel_id", "room_number", "room_type", "price", "capacity", "description", "created_at", "updated_at") VALUES (2, '201', 'Deluxe', 7000.0, 3, 'Deluxe room with balcony and sea view', '2025-11-20 08:48:08.600514', '2025-11-20 08:48:08.600514') RETURNING "id" /*application='GraphQl'*/[0m
+  [1m[36mTRANSACTION (0.4ms)[0m  [1m[35mCOMMIT /*application='GraphQl'*/[0m
+  [1m[36mTRANSACTION (0.1ms)[0m  [1m[35mBEGIN /*application='GraphQl'*/[0m
+  [1m[36mRoom Exists? (0.9ms)[0m  [1m[34mSELECT 1 AS one FROM "rooms" WHERE "rooms"."room_number" = '101' AND "rooms"."hotel_id" = 3 LIMIT 1 /*application='GraphQl'*/[0m
+  [1m[36mRoom Create (0.6ms)[0m  [1m[32mINSERT INTO "rooms" ("hotel_id", "room_number", "room_type", "price", "capacity", "description", "created_at", "updated_at") VALUES (3, '101', 'Standard', 3000.0, 2, 'Affordable standard room', '2025-11-20 08:48:08.603739', '2025-11-20 08:48:08.603739') RETURNING "id" /*application='GraphQl'*/[0m
+  [1m[36mTRANSACTION (0.3ms)[0m  [1m[35mCOMMIT /*application='GraphQl'*/[0m
+  [1m[36mTRANSACTION (0.2ms)[0m  [1m[35mBEGIN /*application='GraphQl'*/[0m
+  [1m[36mRoom Exists? (0.9ms)[0m  [1m[34mSELECT 1 AS one FROM "rooms" WHERE "rooms"."room_number" = '202' AND "rooms"."hotel_id" = 3 LIMIT 1 /*application='GraphQl'*/[0m
+  [1m[36mRoom Create (0.2ms)[0m  [1m[32mINSERT INTO "rooms" ("hotel_id", "room_number", "room_type", "price", "capacity", "description", "created_at", "updated_at") VALUES (3, '202', 'Standard', 3200.0, 2, 'Standard room with better amenities', '2025-11-20 08:48:08.606922', '2025-11-20 08:48:08.606922') RETURNING "id" /*application='GraphQl'*/[0m
+  [1m[36mTRANSACTION (0.2ms)[0m  [1m[35mCOMMIT /*application='GraphQl'*/[0m
+  [1m[36mTRANSACTION (0.2ms)[0m  [1m[35mBEGIN /*application='GraphQl'*/[0m
+  [1m[36mGuest Create (1.6ms)[0m  [1m[32mINSERT INTO "guests" ("first_name", "last_name", "email", "phone", "created_at", "updated_at") VALUES ('Иван', 'Иванов', 'ivan@example.com', '+7-900-123-4567', '2025-11-20 08:48:08.613299', '2025-11-20 08:48:08.613299') RETURNING "id" /*application='GraphQl'*/[0m
+  [1m[36mTRANSACTION (0.5ms)[0m  [1m[35mCOMMIT /*application='GraphQl'*/[0m
+  [1m[36mTRANSACTION (0.1ms)[0m  [1m[35mBEGIN /*application='GraphQl'*/[0m
+  [1m[36mGuest Create (0.9ms)[0m  [1m[32mINSERT INTO "guests" ("first_name", "last_name", "email", "phone", "created_at", "updated_at") VALUES ('Мария', 'Петрова', 'maria@example.com', '+7-900-234-5678', '2025-11-20 08:48:08.617352', '2025-11-20 08:48:08.617352') RETURNING "id" /*application='GraphQl'*/[0m
+  [1m[36mTRANSACTION (0.3ms)[0m  [1m[35mCOMMIT /*application='GraphQl'*/[0m
+  [1m[36mTRANSACTION (0.2ms)[0m  [1m[35mBEGIN /*application='GraphQl'*/[0m
+  [1m[36mGuest Create (1.0ms)[0m  [1m[32mINSERT INTO "guests" ("first_name", "last_name", "email", "phone", "created_at", "updated_at") VALUES ('Алексей', 'Сидоров', 'alexey@example.com', '+7-900-345-6789', '2025-11-20 08:48:08.619381', '2025-11-20 08:48:08.619381') RETURNING "id" /*application='GraphQl'*/[0m
+  [1m[36mTRANSACTION (0.4ms)[0m  [1m[35mCOMMIT /*application='GraphQl'*/[0m
+  [1m[36mTRANSACTION (0.1ms)[0m  [1m[35mBEGIN /*application='GraphQl'*/[0m
+  ↳ app/models/booking.rb:30:in 'Booking#room_availability'
+  [1m[36mBooking Exists? (1.2ms)[0m  [1m[34mSELECT 1 AS one FROM "bookings" WHERE "bookings"."room_id" = 1 AND "bookings"."id" != 0 AND "bookings"."status" IN ('confirmed', 'checked_in') AND ((check_in <= '2025-11-25' AND check_out > '2025-11-25') OR (check_in < '2025-11-27' AND check_out >= '2025-11-27') OR (check_in >= '2025-11-25' AND check_out <= '2025-11-27')) LIMIT 1 /*application='GraphQl'*/[0m
+  ↳ app/models/booking.rb:30:in 'Booking#room_availability'
+  [1m[36mBooking Create (1.3ms)[0m  [1m[32mINSERT INTO "bookings" ("room_id", "guest_id", "check_in", "check_out", "status", "total_price", "created_at", "updated_at") VALUES (1, 1, '2025-11-25', '2025-11-27', 'confirmed', 10000.0, '2025-11-20 08:48:08.630196', '2025-11-20 08:48:08.630196') RETURNING "id" /*application='GraphQl'*/[0m
+  [1m[36mTRANSACTION (0.3ms)[0m  [1m[35mCOMMIT /*application='GraphQl'*/[0m
+  [1m[36mTRANSACTION (0.1ms)[0m  [1m[35mBEGIN /*application='GraphQl'*/[0m
+  ↳ app/models/booking.rb:30:in 'Booking#room_availability'
+  [1m[36mBooking Exists? (0.7ms)[0m  [1m[34mSELECT 1 AS one FROM "bookings" WHERE "bookings"."room_id" = 2 AND "bookings"."id" != 0 AND "bookings"."status" IN ('confirmed', 'checked_in') AND ((check_in <= '2025-11-30' AND check_out > '2025-11-30') OR (check_in < '2025-12-02' AND check_out >= '2025-12-02') OR (check_in >= '2025-11-30' AND check_out <= '2025-12-02')) LIMIT 1 /*application='GraphQl'*/[0m
+  ↳ app/models/booking.rb:30:in 'Booking#room_availability'
+  [1m[36mBooking Create (0.3ms)[0m  [1m[32mINSERT INTO "bookings" ("room_id", "guest_id", "check_in", "check_out", "status", "total_price", "created_at", "updated_at") VALUES (2, 2, '2025-11-30', '2025-12-02', 'pending', 16000.0, '2025-11-20 08:48:08.633772', '2025-11-20 08:48:08.633772') RETURNING "id" /*application='GraphQl'*/[0m
+  [1m[36mTRANSACTION (0.3ms)[0m  [1m[35mCOMMIT /*application='GraphQl'*/[0m
+  [1m[36mTRANSACTION (0.1ms)[0m  [1m[35mBEGIN /*application='GraphQl'*/[0m
+  ↳ app/models/booking.rb:30:in 'Booking#room_availability'
+  [1m[36mBooking Exists? (0.6ms)[0m  [1m[34mSELECT 1 AS one FROM "bookings" WHERE "bookings"."room_id" = 4 AND "bookings"."id" != 0 AND "bookings"."status" IN ('confirmed', 'checked_in') AND ((check_in <= '2025-11-18' AND check_out > '2025-11-18') OR (check_in < '2025-11-21' AND check_out >= '2025-11-21') OR (check_in >= '2025-11-18' AND check_out <= '2025-11-21')) LIMIT 1 /*application='GraphQl'*/[0m
+  ↳ app/models/booking.rb:30:in 'Booking#room_availability'
+  [1m[36mBooking Create (0.3ms)[0m  [1m[32mINSERT INTO "bookings" ("room_id", "guest_id", "check_in", "check_out", "status", "total_price", "created_at", "updated_at") VALUES (4, 3, '2025-11-18', '2025-11-21', 'checked_in', 12000.0, '2025-11-20 08:48:08.636138', '2025-11-20 08:48:08.636138') RETURNING "id" /*application='GraphQl'*/[0m
+  [1m[36mTRANSACTION (0.3ms)[0m  [1m[35mCOMMIT /*application='GraphQl'*/[0m
+  [1m[36mHotel Count (0.4ms)[0m  [1m[34mSELECT COUNT(*) FROM "hotels" /*application='GraphQl'*/[0m
+  [1m[36mRoom Count (0.4ms)[0m  [1m[34mSELECT COUNT(*) FROM "rooms" /*application='GraphQl'*/[0m
+  [1m[36mGuest Count (0.3ms)[0m  [1m[34mSELECT COUNT(*) FROM "guests" /*application='GraphQl'*/[0m
+  [1m[36mBooking Count (0.2ms)[0m  [1m[34mSELECT COUNT(*) FROM "bookings" /*application='GraphQl'*/[0m
+  [1m[35mSQL (0.4ms)[0m  [1m[35mSET search_path TO public /*application='GraphQl'*/[0m
+  [1m[35m (102.1ms)[0m  [1m[35mCREATE DATABASE "graph_ql" ENCODING = 'unicode' /*application='GraphQl'*/[0m
+  [1m[35mSQL (0.1ms)[0m  [1m[35mSET search_path TO public /*application='GraphQl'*/[0m
+  [1m[35m (23.1ms)[0m  [1m[35mCREATE DATABASE "graph_ql_test" ENCODING = 'unicode' /*application='GraphQl'*/[0m
+  [1m[35mSQL (0.1ms)[0m  [1m[35mSET search_path TO public /*application='GraphQl'*/[0m
+  [1m[35m (0.5ms)[0m  [1m[34mSELECT pg_try_advisory_lock(751921114351976940) /*application='GraphQl'*/[0m
+  [1m[36mActiveRecord::SchemaMigration Load (11.8ms)[0m  [1m[34mSELECT "schema_migrations"."version" FROM "schema_migrations" ORDER BY "schema_migrations"."version" ASC /*application='GraphQl'*/[0m
+  [1m[36mActiveRecord::InternalMetadata Load (1.2ms)[0m  [1m[34mSELECT * FROM "ar_internal_metadata" WHERE "ar_internal_metadata"."key" = 'environment' ORDER BY "ar_internal_metadata"."key" ASC LIMIT 1 /*application='GraphQl'*/[0m
+  [1m[35m (0.2ms)[0m  [1m[34mSELECT pg_advisory_unlock(751921114351976940) /*application='GraphQl'*/[0m
+  [1m[36mActiveRecord::SchemaMigration Load (0.1ms)[0m  [1m[34mSELECT "schema_migrations"."version" FROM "schema_migrations" ORDER BY "schema_migrations"."version" ASC /*application='GraphQl'*/[0m
+  [1m[35mSQL (0.2ms)[0m  [1m[35mSET search_path TO public /*application='GraphQl'*/[0m
+  [1m[36mActiveRecord::SchemaMigration Load (0.7ms)[0m  [1m[34mSELECT "schema_migrations"."version" FROM "schema_migrations" ORDER BY "schema_migrations"."version" ASC /*application='GraphQl'*/[0m
+  [1m[36mBooking Load (1.1ms)[0m  [1m[34mSELECT "bookings".* FROM "bookings" /*application='GraphQl'*/[0m
+  [1m[36mTRANSACTION (0.2ms)[0m  [1m[35mBEGIN /*application='GraphQl'*/[0m
+  [1m[36mBooking Destroy (42.5ms)[0m  [1m[31mDELETE FROM "bookings" WHERE "bookings"."id" = 1 /*application='GraphQl'*/[0m
+  [1m[36mTRANSACTION (23.3ms)[0m  [1m[35mCOMMIT /*application='GraphQl'*/[0m
+  [1m[36mTRANSACTION (0.1ms)[0m  [1m[35mBEGIN /*application='GraphQl'*/[0m
+  [1m[36mBooking Destroy (7.4ms)[0m  [1m[31mDELETE FROM "bookings" WHERE "bookings"."id" = 2 /*application='GraphQl'*/[0m
+  [1m[36mTRANSACTION (0.3ms)[0m  [1m[35mCOMMIT /*application='GraphQl'*/[0m
+  [1m[36mTRANSACTION (0.1ms)[0m  [1m[35mBEGIN /*application='GraphQl'*/[0m
+  [1m[36mBooking Destroy (0.8ms)[0m  [1m[31mDELETE FROM "bookings" WHERE "bookings"."id" = 3 /*application='GraphQl'*/[0m
+  [1m[36mTRANSACTION (0.2ms)[0m  [1m[35mCOMMIT /*application='GraphQl'*/[0m
+  [1m[36mRoom Load (0.7ms)[0m  [1m[34mSELECT "rooms".* FROM "rooms" /*application='GraphQl'*/[0m
+  [1m[36mTRANSACTION (0.2ms)[0m  [1m[35mBEGIN /*application='GraphQl'*/[0m
+  [1m[36mBooking Load (4.5ms)[0m  [1m[34mSELECT "bookings".* FROM "bookings" WHERE "bookings"."room_id" = 1 /*application='GraphQl'*/[0m
+  [1m[36mRoom Destroy (1.8ms)[0m  [1m[31mDELETE FROM "rooms" WHERE "rooms"."id" = 1 /*application='GraphQl'*/[0m
+  [1m[36mTRANSACTION (0.6ms)[0m  [1m[35mCOMMIT /*application='GraphQl'*/[0m
+  [1m[36mTRANSACTION (0.1ms)[0m  [1m[35mBEGIN /*application='GraphQl'*/[0m
+  [1m[36mBooking Load (1.0ms)[0m  [1m[34mSELECT "bookings".* FROM "bookings" WHERE "bookings"."room_id" = 2 /*application='GraphQl'*/[0m
+  [1m[36mRoom Destroy (0.8ms)[0m  [1m[31mDELETE FROM "rooms" WHERE "rooms"."id" = 2 /*application='GraphQl'*/[0m
+  [1m[36mTRANSACTION (0.1ms)[0m  [1m[35mCOMMIT /*application='GraphQl'*/[0m
+  [1m[36mTRANSACTION (0.1ms)[0m  [1m[35mBEGIN /*application='GraphQl'*/[0m
+  [1m[36mBooking Load (0.7ms)[0m  [1m[34mSELECT "bookings".* FROM "bookings" WHERE "bookings"."room_id" = 3 /*application='GraphQl'*/[0m
+  [1m[36mRoom Destroy (0.2ms)[0m  [1m[31mDELETE FROM "rooms" WHERE "rooms"."id" = 3 /*application='GraphQl'*/[0m
+  [1m[36mTRANSACTION (0.2ms)[0m  [1m[35mCOMMIT /*application='GraphQl'*/[0m
+  [1m[36mTRANSACTION (0.1ms)[0m  [1m[35mBEGIN /*application='GraphQl'*/[0m
+  [1m[36mBooking Load (0.9ms)[0m  [1m[34mSELECT "bookings".* FROM "bookings" WHERE "bookings"."room_id" = 4 /*application='GraphQl'*/[0m
+  [1m[36mRoom Destroy (0.2ms)[0m  [1m[31mDELETE FROM "rooms" WHERE "rooms"."id" = 4 /*application='GraphQl'*/[0m
+  [1m[36mTRANSACTION (0.2ms)[0m  [1m[35mCOMMIT /*application='GraphQl'*/[0m
+  [1m[36mTRANSACTION (0.1ms)[0m  [1m[35mBEGIN /*application='GraphQl'*/[0m
+  [1m[36mBooking Load (0.8ms)[0m  [1m[34mSELECT "bookings".* FROM "bookings" WHERE "bookings"."room_id" = 5 /*application='GraphQl'*/[0m
+  [1m[36mRoom Destroy (0.4ms)[0m  [1m[31mDELETE FROM "rooms" WHERE "rooms"."id" = 5 /*application='GraphQl'*/[0m
+  [1m[36mTRANSACTION (0.2ms)[0m  [1m[35mCOMMIT /*application='GraphQl'*/[0m
+  [1m[36mTRANSACTION (0.1ms)[0m  [1m[35mBEGIN /*application='GraphQl'*/[0m
+  [1m[36mBooking Load (0.8ms)[0m  [1m[34mSELECT "bookings".* FROM "bookings" WHERE "bookings"."room_id" = 6 /*application='GraphQl'*/[0m
+  [1m[36mRoom Destroy (0.4ms)[0m  [1m[31mDELETE FROM "rooms" WHERE "rooms"."id" = 6 /*application='GraphQl'*/[0m
+  [1m[36mTRANSACTION (0.2ms)[0m  [1m[35mCOMMIT /*application='GraphQl'*/[0m
+  [1m[36mTRANSACTION (0.1ms)[0m  [1m[35mBEGIN /*application='GraphQl'*/[0m
+  [1m[36mBooking Load (0.9ms)[0m  [1m[34mSELECT "bookings".* FROM "bookings" WHERE "bookings"."room_id" = 7 /*application='GraphQl'*/[0m
+  [1m[36mRoom Destroy (0.2ms)[0m  [1m[31mDELETE FROM "rooms" WHERE "rooms"."id" = 7 /*application='GraphQl'*/[0m
+  [1m[36mTRANSACTION (0.2ms)[0m  [1m[35mCOMMIT /*application='GraphQl'*/[0m
+  [1m[36mGuest Load (0.7ms)[0m  [1m[34mSELECT "guests".* FROM "guests" /*application='GraphQl'*/[0m
+  [1m[36mTRANSACTION (0.2ms)[0m  [1m[35mBEGIN /*application='GraphQl'*/[0m
+  [1m[36mBooking Load (1.0ms)[0m  [1m[34mSELECT "bookings".* FROM "bookings" WHERE "bookings"."guest_id" = 1 /*application='GraphQl'*/[0m
+  [1m[36mGuest Destroy (0.4ms)[0m  [1m[31mDELETE FROM "guests" WHERE "guests"."id" = 1 /*application='GraphQl'*/[0m
+  [1m[36mTRANSACTION (0.4ms)[0m  [1m[35mCOMMIT /*application='GraphQl'*/[0m
+  [1m[36mTRANSACTION (0.3ms)[0m  [1m[35mBEGIN /*application='GraphQl'*/[0m
+  [1m[36mBooking Load (1.2ms)[0m  [1m[34mSELECT "bookings".* FROM "bookings" WHERE "bookings"."guest_id" = 2 /*application='GraphQl'*/[0m
+  [1m[36mGuest Destroy (0.2ms)[0m  [1m[31mDELETE FROM "guests" WHERE "guests"."id" = 2 /*application='GraphQl'*/[0m
+  [1m[36mTRANSACTION (0.2ms)[0m  [1m[35mCOMMIT /*application='GraphQl'*/[0m
+  [1m[36mTRANSACTION (0.1ms)[0m  [1m[35mBEGIN /*application='GraphQl'*/[0m
+  [1m[36mBooking Load (1.0ms)[0m  [1m[34mSELECT "bookings".* FROM "bookings" WHERE "bookings"."guest_id" = 3 /*application='GraphQl'*/[0m
+  [1m[36mGuest Destroy (0.2ms)[0m  [1m[31mDELETE FROM "guests" WHERE "guests"."id" = 3 /*application='GraphQl'*/[0m
+  [1m[36mTRANSACTION (0.2ms)[0m  [1m[35mCOMMIT /*application='GraphQl'*/[0m
+  [1m[36mHotel Load (0.3ms)[0m  [1m[34mSELECT "hotels".* FROM "hotels" /*application='GraphQl'*/[0m
+  [1m[36mTRANSACTION (0.1ms)[0m  [1m[35mBEGIN /*application='GraphQl'*/[0m
+  [1m[36mRoom Load (1.0ms)[0m  [1m[34mSELECT "rooms".* FROM "rooms" WHERE "rooms"."hotel_id" = 1 /*application='GraphQl'*/[0m
+  [1m[36mHotel Destroy (0.3ms)[0m  [1m[31mDELETE FROM "hotels" WHERE "hotels"."id" = 1 /*application='GraphQl'*/[0m
+  [1m[36mTRANSACTION (0.3ms)[0m  [1m[35mCOMMIT /*application='GraphQl'*/[0m
+  [1m[36mTRANSACTION (0.1ms)[0m  [1m[35mBEGIN /*application='GraphQl'*/[0m
+  [1m[36mRoom Load (0.8ms)[0m  [1m[34mSELECT "rooms".* FROM "rooms" WHERE "rooms"."hotel_id" = 2 /*application='GraphQl'*/[0m
+  [1m[36mHotel Destroy (0.4ms)[0m  [1m[31mDELETE FROM "hotels" WHERE "hotels"."id" = 2 /*application='GraphQl'*/[0m
+  [1m[36mTRANSACTION (0.2ms)[0m  [1m[35mCOMMIT /*application='GraphQl'*/[0m
+  [1m[36mTRANSACTION (0.2ms)[0m  [1m[35mBEGIN /*application='GraphQl'*/[0m
+  [1m[36mRoom Load (0.8ms)[0m  [1m[34mSELECT "rooms".* FROM "rooms" WHERE "rooms"."hotel_id" = 3 /*application='GraphQl'*/[0m
+  [1m[36mHotel Destroy (0.4ms)[0m  [1m[31mDELETE FROM "hotels" WHERE "hotels"."id" = 3 /*application='GraphQl'*/[0m
+  [1m[36mTRANSACTION (0.2ms)[0m  [1m[35mCOMMIT /*application='GraphQl'*/[0m
+  [1m[36mTRANSACTION (0.1ms)[0m  [1m[35mBEGIN /*application='GraphQl'*/[0m
+  [1m[36mHotel Create (3.7ms)[0m  [1m[32mINSERT INTO "hotels" ("name", "address", "city", "country", "rating", "created_at", "updated_at") VALUES ('Grand Hotel Moscow', 'Kremlin Square 1', 'Moscow', 'Russia', 5, '2025-11-20 08:49:11.848051', '2025-11-20 08:49:11.848051') RETURNING "id" /*application='GraphQl'*/[0m
+  [1m[36mTRANSACTION (0.9ms)[0m  [1m[35mCOMMIT /*application='GraphQl'*/[0m
+  [1m[36mTRANSACTION (0.1ms)[0m  [1m[35mBEGIN /*application='GraphQl'*/[0m
+  [1m[36mHotel Create (0.8ms)[0m  [1m[32mINSERT INTO "hotels" ("name", "address", "city", "country", "rating", "created_at", "updated_at") VALUES ('Seaside Resort', 'Beach Road 123', 'Sochi', 'Russia', 4, '2025-11-20 08:49:11.854516', '2025-11-20 08:49:11.854516') RETURNING "id" /*application='GraphQl'*/[0m
+  [1m[36mTRANSACTION (0.1ms)[0m  [1m[35mCOMMIT /*application='GraphQl'*/[0m
+  [1m[36mTRANSACTION (0.1ms)[0m  [1m[35mBEGIN /*application='GraphQl'*/[0m
+  [1m[36mHotel Create (0.7ms)[0m  [1m[32mINSERT INTO "hotels" ("name", "address", "city", "country", "rating", "created_at", "updated_at") VALUES ('City Center Hotel', 'Main Street 456', 'Saint Petersburg', 'Russia', 3, '2025-11-20 08:49:11.857034', '2025-11-20 08:49:11.857034') RETURNING "id" /*application='GraphQl'*/[0m
+  [1m[36mTRANSACTION (0.2ms)[0m  [1m[35mCOMMIT /*application='GraphQl'*/[0m
+  [1m[36mTRANSACTION (0.1ms)[0m  [1m[35mBEGIN /*application='GraphQl'*/[0m
+  [1m[36mRoom Exists? (2.5ms)[0m  [1m[34mSELECT 1 AS one FROM "rooms" WHERE "rooms"."room_number" = '101' AND "rooms"."hotel_id" = 4 LIMIT 1 /*application='GraphQl'*/[0m
+  [1m[36mRoom Create (0.7ms)[0m  [1m[32mINSERT INTO "rooms" ("hotel_id", "room_number", "room_type", "price", "capacity", "description", "created_at", "updated_at") VALUES (4, '101', 'Standard', 5000.0, 2, 'Cozy standard room with city view', '2025-11-20 08:49:11.867628', '2025-11-20 08:49:11.867628') RETURNING "id" /*application='GraphQl'*/[0m
+  [1m[36mTRANSACTION (0.4ms)[0m  [1m[35mCOMMIT /*application='GraphQl'*/[0m
+  [1m[36mTRANSACTION (0.1ms)[0m  [1m[35mBEGIN /*application='GraphQl'*/[0m
+  [1m[36mRoom Exists? (0.8ms)[0m  [1m[34mSELECT 1 AS one FROM "rooms" WHERE "rooms"."room_number" = '201' AND "rooms"."hotel_id" = 4 LIMIT 1 /*application='GraphQl'*/[0m
+  [1m[36mRoom Create (0.2ms)[0m  [1m[32mINSERT INTO "rooms" ("hotel_id", "room_number", "room_type", "price", "capacity", "description", "created_at", "updated_at") VALUES (4, '201', 'Deluxe', 8000.0, 2, 'Spacious deluxe room with balcony', '2025-11-20 08:49:11.871218', '2025-11-20 08:49:11.871218') RETURNING "id" /*application='GraphQl'*/[0m
+  [1m[36mTRANSACTION (0.2ms)[0m  [1m[35mCOMMIT /*application='GraphQl'*/[0m
+  [1m[36mTRANSACTION (0.1ms)[0m  [1m[35mBEGIN /*application='GraphQl'*/[0m
+  [1m[36mRoom Exists? (0.7ms)[0m  [1m[34mSELECT 1 AS one FROM "rooms" WHERE "rooms"."room_number" = '301' AND "rooms"."hotel_id" = 4 LIMIT 1 /*application='GraphQl'*/[0m
+  [1m[36mRoom Create (0.4ms)[0m  [1m[32mINSERT INTO "rooms" ("hotel_id", "room_number", "room_type", "price", "capacity", "description", "created_at", "updated_at") VALUES (4, '301', 'Suite', 15000.0, 4, 'Luxurious suite with living room', '2025-11-20 08:49:11.874150', '2025-11-20 08:49:11.874150') RETURNING "id" /*application='GraphQl'*/[0m
+  [1m[36mTRANSACTION (0.2ms)[0m  [1m[35mCOMMIT /*application='GraphQl'*/[0m
+  [1m[36mTRANSACTION (0.1ms)[0m  [1m[35mBEGIN /*application='GraphQl'*/[0m
+  [1m[36mRoom Exists? (0.8ms)[0m  [1m[34mSELECT 1 AS one FROM "rooms" WHERE "rooms"."room_number" = '101' AND "rooms"."hotel_id" = 5 LIMIT 1 /*application='GraphQl'*/[0m
+  [1m[36mRoom Create (0.3ms)[0m  [1m[32mINSERT INTO "rooms" ("hotel_id", "room_number", "room_type", "price", "capacity", "description", "created_at", "updated_at") VALUES (5, '101', 'Standard', 4000.0, 2, 'Standard room with sea view', '2025-11-20 08:49:11.877038', '2025-11-20 08:49:11.877038') RETURNING "id" /*application='GraphQl'*/[0m
+  [1m[36mTRANSACTION (0.2ms)[0m  [1m[35mCOMMIT /*application='GraphQl'*/[0m
+  [1m[36mTRANSACTION (0.1ms)[0m  [1m[35mBEGIN /*application='GraphQl'*/[0m
+  [1m[36mRoom Exists? (0.9ms)[0m  [1m[34mSELECT 1 AS one FROM "rooms" WHERE "rooms"."room_number" = '201' AND "rooms"."hotel_id" = 5 LIMIT 1 /*application='GraphQl'*/[0m
+  [1m[36mRoom Create (0.5ms)[0m  [1m[32mINSERT INTO "rooms" ("hotel_id", "room_number", "room_type", "price", "capacity", "description", "created_at", "updated_at") VALUES (5, '201', 'Deluxe', 7000.0, 3, 'Deluxe room with balcony and sea view', '2025-11-20 08:49:11.879870', '2025-11-20 08:49:11.879870') RETURNING "id" /*application='GraphQl'*/[0m
+  [1m[36mTRANSACTION (0.2ms)[0m  [1m[35mCOMMIT /*application='GraphQl'*/[0m
+  [1m[36mTRANSACTION (0.1ms)[0m  [1m[35mBEGIN /*application='GraphQl'*/[0m
+  [1m[36mRoom Exists? (0.8ms)[0m  [1m[34mSELECT 1 AS one FROM "rooms" WHERE "rooms"."room_number" = '101' AND "rooms"."hotel_id" = 6 LIMIT 1 /*application='GraphQl'*/[0m
+  [1m[36mRoom Create (0.2ms)[0m  [1m[32mINSERT INTO "rooms" ("hotel_id", "room_number", "room_type", "price", "capacity", "description", "created_at", "updated_at") VALUES (6, '101', 'Standard', 3000.0, 2, 'Affordable standard room', '2025-11-20 08:49:11.883721', '2025-11-20 08:49:11.883721') RETURNING "id" /*application='GraphQl'*/[0m
+  [1m[36mTRANSACTION (0.3ms)[0m  [1m[35mCOMMIT /*application='GraphQl'*/[0m
+  [1m[36mTRANSACTION (0.1ms)[0m  [1m[35mBEGIN /*application='GraphQl'*/[0m
+  [1m[36mRoom Exists? (1.0ms)[0m  [1m[34mSELECT 1 AS one FROM "rooms" WHERE "rooms"."room_number" = '202' AND "rooms"."hotel_id" = 6 LIMIT 1 /*application='GraphQl'*/[0m
+  [1m[36mRoom Create (0.3ms)[0m  [1m[32mINSERT INTO "rooms" ("hotel_id", "room_number", "room_type", "price", "capacity", "description", "created_at", "updated_at") VALUES (6, '202', 'Standard', 3200.0, 2, 'Standard room with better amenities', '2025-11-20 08:49:11.886679', '2025-11-20 08:49:11.886679') RETURNING "id" /*application='GraphQl'*/[0m
+  [1m[36mTRANSACTION (0.3ms)[0m  [1m[35mCOMMIT /*application='GraphQl'*/[0m
+  [1m[36mTRANSACTION (0.1ms)[0m  [1m[35mBEGIN /*application='GraphQl'*/[0m
+  [1m[36mGuest Create (1.0ms)[0m  [1m[32mINSERT INTO "guests" ("first_name", "last_name", "email", "phone", "created_at", "updated_at") VALUES ('Иван', 'Иванов', 'ivan@example.com', '+7-900-123-4567', '2025-11-20 08:49:11.888216', '2025-11-20 08:49:11.888216') RETURNING "id" /*application='GraphQl'*/[0m
+  [1m[36mTRANSACTION (0.3ms)[0m  [1m[35mCOMMIT /*application='GraphQl'*/[0m
+  [1m[36mTRANSACTION (0.2ms)[0m  [1m[35mBEGIN /*application='GraphQl'*/[0m
+  [1m[36mGuest Create (1.1ms)[0m  [1m[32mINSERT INTO "guests" ("first_name", "last_name", "email", "phone", "created_at", "updated_at") VALUES ('Мария', 'Петрова', 'maria@example.com', '+7-900-234-5678', '2025-11-20 08:49:11.899950', '2025-11-20 08:49:11.899950') RETURNING "id" /*application='GraphQl'*/[0m
+  [1m[36mTRANSACTION (0.2ms)[0m  [1m[35mCOMMIT /*application='GraphQl'*/[0m
+  [1m[36mTRANSACTION (0.3ms)[0m  [1m[35mBEGIN /*application='GraphQl'*/[0m
+  [1m[36mGuest Create (1.1ms)[0m  [1m[32mINSERT INTO "guests" ("first_name", "last_name", "email", "phone", "created_at", "updated_at") VALUES ('Алексей', 'Сидоров', 'alexey@example.com', '+7-900-345-6789', '2025-11-20 08:49:11.902437', '2025-11-20 08:49:11.902437') RETURNING "id" /*application='GraphQl'*/[0m
+  [1m[36mTRANSACTION (0.3ms)[0m  [1m[35mCOMMIT /*application='GraphQl'*/[0m
+  [1m[36mTRANSACTION (0.9ms)[0m  [1m[35mBEGIN /*application='GraphQl'*/[0m
+  ↳ app/models/booking.rb:30:in 'Booking#room_availability'
+  [1m[36mBooking Exists? (1.8ms)[0m  [1m[34mSELECT 1 AS one FROM "bookings" WHERE "bookings"."room_id" = 8 AND "bookings"."id" != 0 AND "bookings"."status" IN ('confirmed', 'checked_in') AND ((check_in <= '2025-11-25' AND check_out > '2025-11-25') OR (check_in < '2025-11-27' AND check_out >= '2025-11-27') OR (check_in >= '2025-11-25' AND check_out <= '2025-11-27')) LIMIT 1 /*application='GraphQl'*/[0m
+  ↳ app/models/booking.rb:30:in 'Booking#room_availability'
+  [1m[36mBooking Create (1.2ms)[0m  [1m[32mINSERT INTO "bookings" ("room_id", "guest_id", "check_in", "check_out", "status", "total_price", "created_at", "updated_at") VALUES (8, 4, '2025-11-25', '2025-11-27', 'confirmed', 10000.0, '2025-11-20 08:49:11.909066', '2025-11-20 08:49:11.909066') RETURNING "id" /*application='GraphQl'*/[0m
+  [1m[36mTRANSACTION (0.2ms)[0m  [1m[35mCOMMIT /*application='GraphQl'*/[0m
+  [1m[36mTRANSACTION (0.1ms)[0m  [1m[35mBEGIN /*application='GraphQl'*/[0m
+  ↳ app/models/booking.rb:30:in 'Booking#room_availability'
+  [1m[36mBooking Exists? (0.9ms)[0m  [1m[34mSELECT 1 AS one FROM "bookings" WHERE "bookings"."room_id" = 9 AND "bookings"."id" != 0 AND "bookings"."status" IN ('confirmed', 'checked_in') AND ((check_in <= '2025-11-30' AND check_out > '2025-11-30') OR (check_in < '2025-12-02' AND check_out >= '2025-12-02') OR (check_in >= '2025-11-30' AND check_out <= '2025-12-02')) LIMIT 1 /*application='GraphQl'*/[0m
+  ↳ app/models/booking.rb:30:in 'Booking#room_availability'
+  [1m[36mBooking Create (0.5ms)[0m  [1m[32mINSERT INTO "bookings" ("room_id", "guest_id", "check_in", "check_out", "status", "total_price", "created_at", "updated_at") VALUES (9, 5, '2025-11-30', '2025-12-02', 'pending', 16000.0, '2025-11-20 08:49:11.912784', '2025-11-20 08:49:11.912784') RETURNING "id" /*application='GraphQl'*/[0m
+  [1m[36mTRANSACTION (0.2ms)[0m  [1m[35mCOMMIT /*application='GraphQl'*/[0m
+  [1m[36mTRANSACTION (0.1ms)[0m  [1m[35mBEGIN /*application='GraphQl'*/[0m
+  ↳ app/models/booking.rb:30:in 'Booking#room_availability'
+  [1m[36mBooking Exists? (0.6ms)[0m  [1m[34mSELECT 1 AS one FROM "bookings" WHERE "bookings"."room_id" = 11 AND "bookings"."id" != 0 AND "bookings"."status" IN ('confirmed', 'checked_in') AND ((check_in <= '2025-11-18' AND check_out > '2025-11-18') OR (check_in < '2025-11-21' AND check_out >= '2025-11-21') OR (check_in >= '2025-11-18' AND check_out <= '2025-11-21')) LIMIT 1 /*application='GraphQl'*/[0m
+  ↳ app/models/booking.rb:30:in 'Booking#room_availability'
+  [1m[36mBooking Create (0.5ms)[0m  [1m[32mINSERT INTO "bookings" ("room_id", "guest_id", "check_in", "check_out", "status", "total_price", "created_at", "updated_at") VALUES (11, 6, '2025-11-18', '2025-11-21', 'checked_in', 12000.0, '2025-11-20 08:49:11.916696', '2025-11-20 08:49:11.916696') RETURNING "id" /*application='GraphQl'*/[0m
+  [1m[36mTRANSACTION (0.1ms)[0m  [1m[35mCOMMIT /*application='GraphQl'*/[0m
+  [1m[36mHotel Count (0.5ms)[0m  [1m[34mSELECT COUNT(*) FROM "hotels" /*application='GraphQl'*/[0m
+  [1m[36mRoom Count (0.2ms)[0m  [1m[34mSELECT COUNT(*) FROM "rooms" /*application='GraphQl'*/[0m
+  [1m[36mGuest Count (0.2ms)[0m  [1m[34mSELECT COUNT(*) FROM "guests" /*application='GraphQl'*/[0m
+  [1m[36mBooking Count (0.3ms)[0m  [1m[34mSELECT COUNT(*) FROM "bookings" /*application='GraphQl'*/[0m
+Started GET "/graphiql" for ::1 at 2025-11-20 11:49:36 +0300
+  [1m[35mSQL (1.7ms)[0m  [1m[35mSET search_path TO public /*application='GraphQl'*/[0m
+  [1m[36mActiveRecord::SchemaMigration Load (1.2ms)[0m  [1m[34mSELECT "schema_migrations"."version" FROM "schema_migrations" ORDER BY "schema_migrations"."version" ASC /*application='GraphQl'*/[0m
+Processing by GraphiQL::Rails::EditorsController#show as HTML
+  Parameters: {"graphql_path" => "/graphql"}
+  Rendering /Users/irina/.rbenv/versions/3.4.2/lib/ruby/gems/3.4.0/gems/graphiql-rails-1.10.5/app/views/graphiql/rails/editors/show.html.erb
+  Rendered /Users/irina/.rbenv/versions/3.4.2/lib/ruby/gems/3.4.0/gems/graphiql-rails-1.10.5/app/views/graphiql/rails/editors/show.html.erb (Duration: 11.5ms | GC: 0.0ms)
+Completed 200 OK in 58ms (Views: 16.2ms | ActiveRecord: 0.0ms (0 queries, 0 cached) | GC: 0.0ms)
+
+
+Removed sourceMappingURL comment for missing asset 'graphiql/rails/graphiql.min.css.map' from graphiql/rails/graphiql-3.8.3.css
+Started POST "/graphql" for ::1 at 2025-11-20 11:49:37 +0300
+Processing by GraphqlController#execute as */*
+  Parameters: {"query" => "\n    query IntrospectionQuery {\n      __schema {\n        \n        queryType { name kind }\n        mutationType { name kind }\n        subscriptionType { name kind }\n        types {\n          ...FullType\n        }\n        directives {\n          name\n          description\n          \n          locations\n          args {\n            ...InputValue\n          }\n        }\n      }\n    }\n\n    fragment FullType on __Type {\n      kind\n      name\n      description\n      \n      \n      fields(includeDeprecated: true) {\n        name\n        description\n        args {\n          ...InputValue\n        }\n        type {\n          ...TypeRef\n        }\n        isDeprecated\n        deprecationReason\n      }\n      inputFields {\n        ...InputValue\n      }\n      interfaces {\n        ...TypeRef\n      }\n      enumValues(includeDeprecated: true) {\n        name\n        description\n        isDeprecated\n        deprecationReason\n      }\n      possibleTypes {\n        ...TypeRef\n      }\n    }\n\n    fragment InputValue on __InputValue {\n      name\n      description\n      type { ...TypeRef }\n      defaultValue\n      \n      \n    }\n\n    fragment TypeRef on __Type {\n      kind\n      name\n      ofType {\n        kind\n        name\n        ofType {\n          kind\n          name\n          ofType {\n            kind\n            name\n            ofType {\n              kind\n              name\n              ofType {\n                kind\n                name\n                ofType {\n                  kind\n                  name\n                  ofType {\n                    kind\n                    name\n                    ofType {\n                      kind\n                      name\n                      ofType {\n                        kind\n                        name\n                      }\n                    }\n                  }\n                }\n              }\n            }\n          }\n        }\n      }\n    }\n  ", "operationName" => "IntrospectionQuery", "graphql" => {"query" => "\n    query IntrospectionQuery {\n      __schema {\n        \n        queryType { name kind }\n        mutationType { name kind }\n        subscriptionType { name kind }\n        types {\n          ...FullType\n        }\n        directives {\n          name\n          description\n          \n          locations\n          args {\n            ...InputValue\n          }\n        }\n      }\n    }\n\n    fragment FullType on __Type {\n      kind\n      name\n      description\n      \n      \n      fields(includeDeprecated: true) {\n        name\n        description\n        args {\n          ...InputValue\n        }\n        type {\n          ...TypeRef\n        }\n        isDeprecated\n        deprecationReason\n      }\n      inputFields {\n        ...InputValue\n      }\n      interfaces {\n        ...TypeRef\n      }\n      enumValues(includeDeprecated: true) {\n        name\n        description\n        isDeprecated\n        deprecationReason\n      }\n      possibleTypes {\n        ...TypeRef\n      }\n    }\n\n    fragment InputValue on __InputValue {\n      name\n      description\n      type { ...TypeRef }\n      defaultValue\n      \n      \n    }\n\n    fragment TypeRef on __Type {\n      kind\n      name\n      ofType {\n        kind\n        name\n        ofType {\n          kind\n          name\n          ofType {\n            kind\n            name\n            ofType {\n              kind\n              name\n              ofType {\n                kind\n                name\n                ofType {\n                  kind\n                  name\n                  ofType {\n                    kind\n                    name\n                    ofType {\n                      kind\n                      name\n                      ofType {\n                        kind\n                        name\n                      }\n                    }\n                  }\n                }\n              }\n            }\n          }\n        }\n      }\n    }\n  ", "operationName" => "IntrospectionQuery"}}
+Interface `Node` hidden because it has no visible implementers
+Completed 200 OK in 397ms (Views: 0.7ms | ActiveRecord: 0.0ms (0 queries, 0 cached) | GC: 43.8ms)
+
+
+Started GET "/favicon.ico" for ::1 at 2025-11-20 11:49:38 +0300
+  
+ActionController::RoutingError (No route matches [GET] "/favicon.ico"):
+  
+Started GET "/" for 127.0.0.1 at 2025-11-28 16:33:23 +0300
+  [1m[35mSQL (0.4ms)[0m  [1m[35mSET search_path TO public /*application='GraphQl'*/[0m
+  [1m[36mActiveRecord::SchemaMigration Load (4.6ms)[0m  [1m[34mSELECT "schema_migrations"."version" FROM "schema_migrations" ORDER BY "schema_migrations"."version" ASC /*application='GraphQl'*/[0m
+Processing by Rails::WelcomeController#index as HTML
+  Rendering /Users/irina/.rbenv/versions/3.4.2/lib/ruby/gems/3.4.0/gems/railties-8.0.4/lib/rails/templates/rails/welcome/index.html.erb
+  Rendered /Users/irina/.rbenv/versions/3.4.2/lib/ruby/gems/3.4.0/gems/railties-8.0.4/lib/rails/templates/rails/welcome/index.html.erb (Duration: 0.3ms | GC: 0.0ms)
+Completed 200 OK in 35ms (Views: 1.6ms | ActiveRecord: 0.0ms (0 queries, 0 cached) | GC: 0.0ms)
+
+
+  [1m[35mSQL (0.2ms)[0m  [1m[35mSET search_path TO public /*application='GraphQl'*/[0m
+  [1m[36mActiveRecord::SchemaMigration Load (0.9ms)[0m  [1m[34mSELECT "schema_migrations"."version" FROM "schema_migrations" ORDER BY "schema_migrations"."version" ASC /*application='GraphQl'*/[0m
+Started GET "/graphql" for ::1 at 2025-11-28 16:33:29 +0300
+  
+ActionController::RoutingError (No route matches [GET] "/graphql"):
+  
+Started GET "/graphiql" for ::1 at 2025-11-28 16:33:40 +0300
+Processing by GraphiQL::Rails::EditorsController#show as HTML
+  Parameters: {"graphql_path" => "/graphql"}
+  Rendering /Users/irina/.rbenv/versions/3.4.2/lib/ruby/gems/3.4.0/gems/graphiql-rails-1.10.5/app/views/graphiql/rails/editors/show.html.erb
+  Rendered /Users/irina/.rbenv/versions/3.4.2/lib/ruby/gems/3.4.0/gems/graphiql-rails-1.10.5/app/views/graphiql/rails/editors/show.html.erb (Duration: 12.7ms | GC: 2.9ms)
+Completed 200 OK in 43ms (Views: 13.7ms | ActiveRecord: 0.0ms (0 queries, 0 cached) | GC: 2.9ms)
+
+
+Removed sourceMappingURL comment for missing asset 'graphiql/rails/graphiql.min.css.map' from graphiql/rails/graphiql-3.8.3.css
+Started POST "/graphql" for ::1 at 2025-11-28 16:33:41 +0300
+Processing by GraphqlController#execute as */*
+  Parameters: {"query" => "\n    query IntrospectionQuery {\n      __schema {\n        \n        queryType { name kind }\n        mutationType { name kind }\n        subscriptionType { name kind }\n        types {\n          ...FullType\n        }\n        directives {\n          name\n          description\n          \n          locations\n          args {\n            ...InputValue\n          }\n        }\n      }\n    }\n\n    fragment FullType on __Type {\n      kind\n      name\n      description\n      \n      \n      fields(includeDeprecated: true) {\n        name\n        description\n        args {\n          ...InputValue\n        }\n        type {\n          ...TypeRef\n        }\n        isDeprecated\n        deprecationReason\n      }\n      inputFields {\n        ...InputValue\n      }\n      interfaces {\n        ...TypeRef\n      }\n      enumValues(includeDeprecated: true) {\n        name\n        description\n        isDeprecated\n        deprecationReason\n      }\n      possibleTypes {\n        ...TypeRef\n      }\n    }\n\n    fragment InputValue on __InputValue {\n      name\n      description\n      type { ...TypeRef }\n      defaultValue\n      \n      \n    }\n\n    fragment TypeRef on __Type {\n      kind\n      name\n      ofType {\n        kind\n        name\n        ofType {\n          kind\n          name\n          ofType {\n            kind\n            name\n            ofType {\n              kind\n              name\n              ofType {\n                kind\n                name\n                ofType {\n                  kind\n                  name\n                  ofType {\n                    kind\n                    name\n                    ofType {\n                      kind\n                      name\n                      ofType {\n                        kind\n                        name\n                      }\n                    }\n                  }\n                }\n              }\n            }\n          }\n        }\n      }\n    }\n  ", "operationName" => "IntrospectionQuery", "graphql" => {"query" => "\n    query IntrospectionQuery {\n      __schema {\n        \n        queryType { name kind }\n        mutationType { name kind }\n        subscriptionType { name kind }\n        types {\n          ...FullType\n        }\n        directives {\n          name\n          description\n          \n          locations\n          args {\n            ...InputValue\n          }\n        }\n      }\n    }\n\n    fragment FullType on __Type {\n      kind\n      name\n      description\n      \n      \n      fields(includeDeprecated: true) {\n        name\n        description\n        args {\n          ...InputValue\n        }\n        type {\n          ...TypeRef\n        }\n        isDeprecated\n        deprecationReason\n      }\n      inputFields {\n        ...InputValue\n      }\n      interfaces {\n        ...TypeRef\n      }\n      enumValues(includeDeprecated: true) {\n        name\n        description\n        isDeprecated\n        deprecationReason\n      }\n      possibleTypes {\n        ...TypeRef\n      }\n    }\n\n    fragment InputValue on __InputValue {\n      name\n      description\n      type { ...TypeRef }\n      defaultValue\n      \n      \n    }\n\n    fragment TypeRef on __Type {\n      kind\n      name\n      ofType {\n        kind\n        name\n        ofType {\n          kind\n          name\n          ofType {\n            kind\n            name\n            ofType {\n              kind\n              name\n              ofType {\n                kind\n                name\n                ofType {\n                  kind\n                  name\n                  ofType {\n                    kind\n                    name\n                    ofType {\n                      kind\n                      name\n                      ofType {\n                        kind\n                        name\n                      }\n                    }\n                  }\n                }\n              }\n            }\n          }\n        }\n      }\n    }\n  ", "operationName" => "IntrospectionQuery"}}
+Interface `Node` hidden because it has no visible implementers
+Completed 200 OK in 167ms (Views: 0.7ms | ActiveRecord: 0.0ms (0 queries, 0 cached) | GC: 35.3ms)
+
+
+Started POST "/graphql" for ::1 at 2025-11-28 16:34:00 +0300
+Processing by GraphqlController#execute as JSON
+  Parameters: {"query" => "query {\n  hotels {\n    id\n    name\n    address\n    city\n    country\n    rating\n  }", "graphql" => {"query" => "query {\n  hotels {\n    id\n    name\n    address\n    city\n    country\n    rating\n  }"}}
+Completed 200 OK in 36ms (Views: 0.2ms | ActiveRecord: 0.0ms (0 queries, 0 cached) | GC: 0.0ms)
+
+
+Started POST "/graphql" for ::1 at 2025-11-28 16:34:05 +0300
+Processing by GraphqlController#execute as JSON
+  Parameters: {"query" => "query {\n  hotels {\n    id\n    name\n    address\n    city\n    country\n    rating\n  }\n}", "graphql" => {"query" => "query {\n  hotels {\n    id\n    name\n    address\n    city\n    country\n    rating\n  }\n}"}}
+  [1m[35mSQL (0.2ms)[0m  [1m[35mSET search_path TO public /*action='execute',application='GraphQl',controller='graphql',current_graphql_field='Query.hotels'*/[0m
+  [1m[36mHotel Load (35.7ms)[0m  [1m[34mSELECT "hotels".* FROM "hotels" /*action='execute',application='GraphQl',controller='graphql',current_graphql_field='Query.hotels'*/[0m
+Completed 200 OK in 114ms (Views: 0.1ms | ActiveRecord: 78.5ms (2 queries, 0 cached) | GC: 0.0ms)
+
+
+Started POST "/graphql" for ::1 at 2025-11-28 16:34:20 +0300
+Processing by GraphqlController#execute as JSON
+  Parameters: {"query" => "query {\n  hotel(id: \"1\") {\n    id\n    name\n    city\n    rating\n    rooms {\n      id\n      roomNumber\n      roomType\n      price\n      capacity\n    }\n  }\n}", "graphql" => {"query" => "query {\n  hotel(id: \"1\") {\n    id\n    name\n    city\n    rating\n    rooms {\n      id\n      roomNumber\n      roomType\n      price\n      capacity\n    }\n  }\n}"}}
+  [1m[36mHotel Load (4.0ms)[0m  [1m[34mSELECT "hotels".* FROM "hotels" WHERE "hotels"."id" = 1 LIMIT 1 /*action='execute',application='GraphQl',controller='graphql',current_graphql_field='Query.hotel'*/[0m
+  ↳ app/graphql/types/query_type.rb:76:in 'Types::QueryType#hotel'
+Completed 200 OK in 41ms (Views: 0.1ms | ActiveRecord: 4.0ms (1 query, 0 cached) | GC: 0.0ms)
+
+
+Started POST "/graphql" for ::1 at 2025-11-28 16:34:39 +0300
+Processing by GraphqlController#execute as JSON
+  Parameters: {"query" => "{\n  hotel(id: \"1\") {\n    id\n    name\n    city\n    rating\n    rooms {\n      id\n      roomNumber\n      roomType\n      price\n      capacity\n    }\n  }\n}", "graphql" => {"query" => "{\n  hotel(id: \"1\") {\n    id\n    name\n    city\n    rating\n    rooms {\n      id\n      roomNumber\n      roomType\n      price\n      capacity\n    }\n  }\n}"}}
+  [1m[36mHotel Load (3.0ms)[0m  [1m[34mSELECT "hotels".* FROM "hotels" WHERE "hotels"."id" = 1 LIMIT 1 /*action='execute',application='GraphQl',controller='graphql',current_graphql_field='Query.hotel'*/[0m
+  ↳ app/graphql/types/query_type.rb:76:in 'Types::QueryType#hotel'
+Completed 200 OK in 38ms (Views: 0.1ms | ActiveRecord: 3.0ms (1 query, 0 cached) | GC: 0.0ms)
+
+
+Started POST "/graphql" for ::1 at 2025-11-28 16:34:43 +0300
+Processing by GraphqlController#execute as JSON
+  Parameters: {"query" => "query {\n  hotel(id: \"1\") {\n    id\n    name\n    city\n    rating\n    rooms {\n      id\n      roomNumber\n      roomType\n      price\n      capacity\n    }\n  }\n}", "graphql" => {"query" => "query {\n  hotel(id: \"1\") {\n    id\n    name\n    city\n    rating\n    rooms {\n      id\n      roomNumber\n      roomType\n      price\n      capacity\n    }\n  }\n}"}}
+  [1m[36mHotel Load (1.2ms)[0m  [1m[34mSELECT "hotels".* FROM "hotels" WHERE "hotels"."id" = 1 LIMIT 1 /*action='execute',application='GraphQl',controller='graphql',current_graphql_field='Query.hotel'*/[0m
+  ↳ app/graphql/types/query_type.rb:76:in 'Types::QueryType#hotel'
+Completed 200 OK in 32ms (Views: 0.1ms | ActiveRecord: 1.2ms (1 query, 0 cached) | GC: 0.0ms)
+
+
+Started POST "/graphql" for ::1 at 2025-11-28 16:34:45 +0300
+Processing by GraphqlController#execute as JSON
+  Parameters: {"query" => "query {\n  hotel(id: \"1\") {\n    id\n    name\n    city\n    rating\n    rooms {\n      id\n      roomNumber\n      roomType\n      price\n      capacity\n    }\n  }\n}", "graphql" => {"query" => "query {\n  hotel(id: \"1\") {\n    id\n    name\n    city\n    rating\n    rooms {\n      id\n      roomNumber\n      roomType\n      price\n      capacity\n    }\n  }\n}"}}
+  [1m[36mHotel Load (0.6ms)[0m  [1m[34mSELECT "hotels".* FROM "hotels" WHERE "hotels"."id" = 1 LIMIT 1 /*action='execute',application='GraphQl',controller='graphql',current_graphql_field='Query.hotel'*/[0m
+  ↳ app/graphql/types/query_type.rb:76:in 'Types::QueryType#hotel'
+Completed 200 OK in 39ms (Views: 0.1ms | ActiveRecord: 0.6ms (1 query, 0 cached) | GC: 0.0ms)
+
+
+Started POST "/graphql" for ::1 at 2025-11-28 16:34:50 +0300
+Processing by GraphqlController#execute as JSON
+  Parameters: {"query" => "query {\n  hotels {\n    id\n    name\n    address\n    city\n    country\n    rating\n  }\n}", "graphql" => {"query" => "query {\n  hotels {\n    id\n    name\n    address\n    city\n    country\n    rating\n  }\n}"}}
+  [1m[36mHotel Load (2.7ms)[0m  [1m[34mSELECT "hotels".* FROM "hotels" /*action='execute',application='GraphQl',controller='graphql',current_graphql_field='Query.hotels'*/[0m
+Completed 200 OK in 33ms (Views: 0.1ms | ActiveRecord: 2.7ms (1 query, 0 cached) | GC: 0.0ms)
+
+
+Started POST "/graphql" for ::1 at 2025-11-28 16:34:57 +0300
+Processing by GraphqlController#execute as JSON
+  Parameters: {"query" => "query {\n  hotel(id: \"4\") {\n    id\n    name\n    city\n    rating\n    rooms {\n      id\n      roomNumber\n      roomType\n      price\n      capacity\n    }\n  }\n}", "graphql" => {"query" => "query {\n  hotel(id: \"4\") {\n    id\n    name\n    city\n    rating\n    rooms {\n      id\n      roomNumber\n      roomType\n      price\n      capacity\n    }\n  }\n}"}}
+  [1m[36mHotel Load (0.6ms)[0m  [1m[34mSELECT "hotels".* FROM "hotels" WHERE "hotels"."id" = 4 LIMIT 1 /*action='execute',application='GraphQl',controller='graphql',current_graphql_field='Query.hotel'*/[0m
+  ↳ app/graphql/types/query_type.rb:76:in 'Types::QueryType#hotel'
+  [1m[36mRoom Load (2.0ms)[0m  [1m[34mSELECT "rooms".* FROM "rooms" WHERE "rooms"."hotel_id" = 4 /*action='execute',application='GraphQl',controller='graphql',current_graphql_field='Hotel.rooms'*/[0m
+Completed 200 OK in 71ms (Views: 0.1ms | ActiveRecord: 11.2ms (2 queries, 0 cached) | GC: 0.0ms)
+
+
+Started POST "/graphql" for ::1 at 2025-11-28 16:35:07 +0300
+Processing by GraphqlController#execute as JSON
+  Parameters: {"query" => "query {\n  rooms {\n    id\n    roomNumber\n    roomType\n    price\n    capacity\n    hotel {\n      name\n      city\n    }\n  }\n}", "graphql" => {"query" => "query {\n  rooms {\n    id\n    roomNumber\n    roomType\n    price\n    capacity\n    hotel {\n      name\n      city\n    }\n  }\n}"}}
+  [1m[36mRoom Load (0.8ms)[0m  [1m[34mSELECT "rooms".* FROM "rooms" /*action='execute',application='GraphQl',controller='graphql',current_graphql_field='Query.rooms'*/[0m
+  [1m[36mHotel Load (0.5ms)[0m  [1m[34mSELECT "hotels".* FROM "hotels" WHERE "hotels"."id" = 4 LIMIT 1 /*action='execute',application='GraphQl',controller='graphql',current_graphql_field='Room.hotel'*/[0m
+  [1m[36mCACHE Hotel Load (0.0ms)[0m  [1m[34mSELECT "hotels".* FROM "hotels" WHERE "hotels"."id" = 4 LIMIT 1[0m
+  [1m[36mCACHE Hotel Load (0.0ms)[0m  [1m[34mSELECT "hotels".* FROM "hotels" WHERE "hotels"."id" = 4 LIMIT 1[0m
+  [1m[36mHotel Load (0.2ms)[0m  [1m[34mSELECT "hotels".* FROM "hotels" WHERE "hotels"."id" = 5 LIMIT 1 /*action='execute',application='GraphQl',controller='graphql',current_graphql_field='Room.hotel'*/[0m
+  [1m[36mCACHE Hotel Load (0.0ms)[0m  [1m[34mSELECT "hotels".* FROM "hotels" WHERE "hotels"."id" = 5 LIMIT 1[0m
+  [1m[36mHotel Load (0.2ms)[0m  [1m[34mSELECT "hotels".* FROM "hotels" WHERE "hotels"."id" = 6 LIMIT 1 /*action='execute',application='GraphQl',controller='graphql',current_graphql_field='Room.hotel'*/[0m
+  [1m[36mCACHE Hotel Load (0.0ms)[0m  [1m[34mSELECT "hotels".* FROM "hotels" WHERE "hotels"."id" = 6 LIMIT 1[0m
+Completed 200 OK in 43ms (Views: 0.2ms | ActiveRecord: 1.8ms (8 queries, 4 cached) | GC: 0.0ms)
+
+
+Started POST "/graphql" for ::1 at 2025-11-28 16:35:24 +0300
+Processing by GraphqlController#execute as JSON
+  Parameters: {"query" => "query {\n  rooms(hotelId: \"4\") {\n    id\n    roomNumber\n    roomType\n    price\n    capacity\n  }\n}", "graphql" => {"query" => "query {\n  rooms(hotelId: \"4\") {\n    id\n    roomNumber\n    roomType\n    price\n    capacity\n  }\n}"}}
+  [1m[36mRoom Load (1.6ms)[0m  [1m[34mSELECT "rooms".* FROM "rooms" WHERE "rooms"."hotel_id" = 4 /*action='execute',application='GraphQl',controller='graphql',current_graphql_field='Query.rooms'*/[0m
+Completed 200 OK in 38ms (Views: 0.1ms | ActiveRecord: 1.6ms (1 query, 0 cached) | GC: 0.0ms)
+
+
+Started POST "/graphql" for ::1 at 2025-11-28 16:35:35 +0300
+Processing by GraphqlController#execute as JSON
+  Parameters: {"query" => "query {\n  rooms(\n    checkIn: \"2024-12-10\"\n    checkOut: \"2024-12-15\"\n    availableOnly: true\n  ) {\n    id\n    roomNumber\n    roomType\n    price\n    capacity\n    hotel {\n      name\n      city\n    }\n    available(checkIn: \"2024-12-10\", checkOut: \"2024-12-15\")\n  }\n}", "graphql" => {"query" => "query {\n  rooms(\n    checkIn: \"2024-12-10\"\n    checkOut: \"2024-12-15\"\n    availableOnly: true\n  ) {\n    id\n    roomNumber\n    roomType\n    price\n    capacity\n    hotel {\n      name\n      city\n    }\n    available(checkIn: \"2024-12-10\", checkOut: \"2024-12-15\")\n  }\n}"}}
+  [1m[36mRoom Load (4.7ms)[0m  [1m[34mSELECT "rooms".* FROM "rooms" WHERE "rooms"."id" NOT IN (SELECT "bookings"."room_id" FROM "bookings" WHERE "bookings"."room_id" IN (SELECT "rooms"."id" FROM "rooms") AND "bookings"."status" IN ('confirmed', 'checked_in') AND ((check_in <= '2024-12-10' AND check_out > '2024-12-10') OR (check_in < '2024-12-15' AND check_out >= '2024-12-15') OR (check_in >= '2024-12-10' AND check_out <= '2024-12-15'))) /*action='execute',application='GraphQl',controller='graphql',current_graphql_field='Query.rooms'*/[0m
+  [1m[36mHotel Load (0.2ms)[0m  [1m[34mSELECT "hotels".* FROM "hotels" WHERE "hotels"."id" = 4 LIMIT 1 /*action='execute',application='GraphQl',controller='graphql',current_graphql_field='Room.hotel'*/[0m
+  [1m[36mCACHE Hotel Load (0.0ms)[0m  [1m[34mSELECT "hotels".* FROM "hotels" WHERE "hotels"."id" = 4 LIMIT 1[0m
+  [1m[36mCACHE Hotel Load (0.0ms)[0m  [1m[34mSELECT "hotels".* FROM "hotels" WHERE "hotels"."id" = 4 LIMIT 1[0m
+  [1m[36mHotel Load (0.2ms)[0m  [1m[34mSELECT "hotels".* FROM "hotels" WHERE "hotels"."id" = 5 LIMIT 1 /*action='execute',application='GraphQl',controller='graphql',current_graphql_field='Room.hotel'*/[0m
+  [1m[36mCACHE Hotel Load (0.0ms)[0m  [1m[34mSELECT "hotels".* FROM "hotels" WHERE "hotels"."id" = 5 LIMIT 1[0m
+  [1m[36mHotel Load (0.1ms)[0m  [1m[34mSELECT "hotels".* FROM "hotels" WHERE "hotels"."id" = 6 LIMIT 1 /*action='execute',application='GraphQl',controller='graphql',current_graphql_field='Room.hotel'*/[0m
+  [1m[36mCACHE Hotel Load (0.0ms)[0m  [1m[34mSELECT "hotels".* FROM "hotels" WHERE "hotels"."id" = 6 LIMIT 1[0m
+  [1m[36mBooking Exists? (0.2ms)[0m  [1m[34mSELECT 1 AS one FROM "bookings" WHERE "bookings"."room_id" = 8 AND "bookings"."status" IN ('confirmed', 'checked_in') AND ((check_in <= '2024-12-10' AND check_out > '2024-12-10') OR (check_in < '2024-12-15' AND check_out >= '2024-12-15') OR (check_in >= '2024-12-10' AND check_out <= '2024-12-15')) LIMIT 1 /*action='execute',application='GraphQl',controller='graphql',current_graphql_field='Room.available'*/[0m
+  ↳ app/graphql/types/room_type.rb:29:in 'Types::RoomType#available'
+  [1m[36mBooking Exists? (0.2ms)[0m  [1m[34mSELECT 1 AS one FROM "bookings" WHERE "bookings"."room_id" = 9 AND "bookings"."status" IN ('confirmed', 'checked_in') AND ((check_in <= '2024-12-10' AND check_out > '2024-12-10') OR (check_in < '2024-12-15' AND check_out >= '2024-12-15') OR (check_in >= '2024-12-10' AND check_out <= '2024-12-15')) LIMIT 1 /*action='execute',application='GraphQl',controller='graphql',current_graphql_field='Room.available'*/[0m
+  ↳ app/graphql/types/room_type.rb:29:in 'Types::RoomType#available'
+  [1m[36mBooking Exists? (0.2ms)[0m  [1m[34mSELECT 1 AS one FROM "bookings" WHERE "bookings"."room_id" = 10 AND "bookings"."status" IN ('confirmed', 'checked_in') AND ((check_in <= '2024-12-10' AND check_out > '2024-12-10') OR (check_in < '2024-12-15' AND check_out >= '2024-12-15') OR (check_in >= '2024-12-10' AND check_out <= '2024-12-15')) LIMIT 1 /*action='execute',application='GraphQl',controller='graphql',current_graphql_field='Room.available'*/[0m
+  ↳ app/graphql/types/room_type.rb:29:in 'Types::RoomType#available'
+  [1m[36mBooking Exists? (0.3ms)[0m  [1m[34mSELECT 1 AS one FROM "bookings" WHERE "bookings"."room_id" = 11 AND "bookings"."status" IN ('confirmed', 'checked_in') AND ((check_in <= '2024-12-10' AND check_out > '2024-12-10') OR (check_in < '2024-12-15' AND check_out >= '2024-12-15') OR (check_in >= '2024-12-10' AND check_out <= '2024-12-15')) LIMIT 1 /*action='execute',application='GraphQl',controller='graphql',current_graphql_field='Room.available'*/[0m
+  ↳ app/graphql/types/room_type.rb:29:in 'Types::RoomType#available'
+  [1m[36mBooking Exists? (0.4ms)[0m  [1m[34mSELECT 1 AS one FROM "bookings" WHERE "bookings"."room_id" = 12 AND "bookings"."status" IN ('confirmed', 'checked_in') AND ((check_in <= '2024-12-10' AND check_out > '2024-12-10') OR (check_in < '2024-12-15' AND check_out >= '2024-12-15') OR (check_in >= '2024-12-10' AND check_out <= '2024-12-15')) LIMIT 1 /*action='execute',application='GraphQl',controller='graphql',current_graphql_field='Room.available'*/[0m
+  ↳ app/graphql/types/room_type.rb:29:in 'Types::RoomType#available'
+  [1m[36mBooking Exists? (0.2ms)[0m  [1m[34mSELECT 1 AS one FROM "bookings" WHERE "bookings"."room_id" = 13 AND "bookings"."status" IN ('confirmed', 'checked_in') AND ((check_in <= '2024-12-10' AND check_out > '2024-12-10') OR (check_in < '2024-12-15' AND check_out >= '2024-12-15') OR (check_in >= '2024-12-10' AND check_out <= '2024-12-15')) LIMIT 1 /*action='execute',application='GraphQl',controller='graphql',current_graphql_field='Room.available'*/[0m
+  ↳ app/graphql/types/room_type.rb:29:in 'Types::RoomType#available'
+  [1m[36mBooking Exists? (0.2ms)[0m  [1m[34mSELECT 1 AS one FROM "bookings" WHERE "bookings"."room_id" = 14 AND "bookings"."status" IN ('confirmed', 'checked_in') AND ((check_in <= '2024-12-10' AND check_out > '2024-12-10') OR (check_in < '2024-12-15' AND check_out >= '2024-12-15') OR (check_in >= '2024-12-10' AND check_out <= '2024-12-15')) LIMIT 1 /*action='execute',application='GraphQl',controller='graphql',current_graphql_field='Room.available'*/[0m
+  ↳ app/graphql/types/room_type.rb:29:in 'Types::RoomType#available'
+Completed 200 OK in 80ms (Views: 0.1ms | ActiveRecord: 14.5ms (15 queries, 4 cached) | GC: 0.0ms)
+
+
+Started GET "/graphql" for ::1 at 2025-11-28 16:36:37 +0300
+  
+ActionController::RoutingError (No route matches [GET] "/graphql"):
+  
+  [1m[35mSQL (0.6ms)[0m  [1m[35mSET search_path TO public /*application='GraphQl'*/[0m
+  [1m[36mActiveRecord::SchemaMigration Load (5.1ms)[0m  [1m[34mSELECT "schema_migrations"."version" FROM "schema_migrations" ORDER BY "schema_migrations"."version" ASC /*application='GraphQl'*/[0m
+Started GET "/graphiql" for ::1 at 2025-12-08 22:12:36 +0300
+  [1m[35mSQL (3.0ms)[0m  [1m[35mSET search_path TO public /*application='GraphQl'*/[0m
+  [1m[36mActiveRecord::SchemaMigration Load (1.9ms)[0m  [1m[34mSELECT "schema_migrations"."version" FROM "schema_migrations" ORDER BY "schema_migrations"."version" ASC /*application='GraphQl'*/[0m
+Processing by GraphiQL::Rails::EditorsController#show as HTML
+  Parameters: {"graphql_path" => "/graphql"}
+  Rendering /Users/irina/.rbenv/versions/3.4.2/lib/ruby/gems/3.4.0/gems/graphiql-rails-1.10.5/app/views/graphiql/rails/editors/show.html.erb
+  Rendered /Users/irina/.rbenv/versions/3.4.2/lib/ruby/gems/3.4.0/gems/graphiql-rails-1.10.5/app/views/graphiql/rails/editors/show.html.erb (Duration: 9.6ms | GC: 0.0ms)
+Completed 200 OK in 43ms (Views: 11.1ms | ActiveRecord: 0.0ms (0 queries, 0 cached) | GC: 0.0ms)
+
+
+Removed sourceMappingURL comment for missing asset 'graphiql/rails/graphiql.min.css.map' from graphiql/rails/graphiql-3.8.3.css
+Started POST "/graphql" for ::1 at 2025-12-08 22:12:38 +0300
+Processing by GraphqlController#execute as */*
+  Parameters: {"query" => "\n    query IntrospectionQuery {\n      __schema {\n        \n        queryType { name kind }\n        mutationType { name kind }\n        subscriptionType { name kind }\n        types {\n          ...FullType\n        }\n        directives {\n          name\n          description\n          \n          locations\n          args {\n            ...InputValue\n          }\n        }\n      }\n    }\n\n    fragment FullType on __Type {\n      kind\n      name\n      description\n      \n      \n      fields(includeDeprecated: true) {\n        name\n        description\n        args {\n          ...InputValue\n        }\n        type {\n          ...TypeRef\n        }\n        isDeprecated\n        deprecationReason\n      }\n      inputFields {\n        ...InputValue\n      }\n      interfaces {\n        ...TypeRef\n      }\n      enumValues(includeDeprecated: true) {\n        name\n        description\n        isDeprecated\n        deprecationReason\n      }\n      possibleTypes {\n        ...TypeRef\n      }\n    }\n\n    fragment InputValue on __InputValue {\n      name\n      description\n      type { ...TypeRef }\n      defaultValue\n      \n      \n    }\n\n    fragment TypeRef on __Type {\n      kind\n      name\n      ofType {\n        kind\n        name\n        ofType {\n          kind\n          name\n          ofType {\n            kind\n            name\n            ofType {\n              kind\n              name\n              ofType {\n                kind\n                name\n                ofType {\n                  kind\n                  name\n                  ofType {\n                    kind\n                    name\n                    ofType {\n                      kind\n                      name\n                      ofType {\n                        kind\n                        name\n                      }\n                    }\n                  }\n                }\n              }\n            }\n          }\n        }\n      }\n    }\n  ", "operationName" => "IntrospectionQuery", "graphql" => {"query" => "\n    query IntrospectionQuery {\n      __schema {\n        \n        queryType { name kind }\n        mutationType { name kind }\n        subscriptionType { name kind }\n        types {\n          ...FullType\n        }\n        directives {\n          name\n          description\n          \n          locations\n          args {\n            ...InputValue\n          }\n        }\n      }\n    }\n\n    fragment FullType on __Type {\n      kind\n      name\n      description\n      \n      \n      fields(includeDeprecated: true) {\n        name\n        description\n        args {\n          ...InputValue\n        }\n        type {\n          ...TypeRef\n        }\n        isDeprecated\n        deprecationReason\n      }\n      inputFields {\n        ...InputValue\n      }\n      interfaces {\n        ...TypeRef\n      }\n      enumValues(includeDeprecated: true) {\n        name\n        description\n        isDeprecated\n        deprecationReason\n      }\n      possibleTypes {\n        ...TypeRef\n      }\n    }\n\n    fragment InputValue on __InputValue {\n      name\n      description\n      type { ...TypeRef }\n      defaultValue\n      \n      \n    }\n\n    fragment TypeRef on __Type {\n      kind\n      name\n      ofType {\n        kind\n        name\n        ofType {\n          kind\n          name\n          ofType {\n            kind\n            name\n            ofType {\n              kind\n              name\n              ofType {\n                kind\n                name\n                ofType {\n                  kind\n                  name\n                  ofType {\n                    kind\n                    name\n                    ofType {\n                      kind\n                      name\n                      ofType {\n                        kind\n                        name\n                      }\n                    }\n                  }\n                }\n              }\n            }\n          }\n        }\n      }\n    }\n  ", "operationName" => "IntrospectionQuery"}}
+Interface `Node` hidden because it has no visible implementers
+Completed 200 OK in 185ms (Views: 0.7ms | ActiveRecord: 0.0ms (0 queries, 0 cached) | GC: 17.0ms)
+
+
+Started POST "/graphql" for ::1 at 2025-12-08 22:18:03 +0300
+Processing by GraphqlController#execute as JSON
+  Parameters: {"query" => "query {\n  hotels {\n    id\n    name\n    address\n    city\n    country\n    rating\n  }\n}", "graphql" => {"query" => "query {\n  hotels {\n    id\n    name\n    address\n    city\n    country\n    rating\n  }\n}"}}
+  [1m[35mSQL (0.3ms)[0m  [1m[35mSET search_path TO public /*action='execute',application='GraphQl',controller='graphql',current_graphql_field='Query.hotels'*/[0m
+  [1m[36mHotel Load (111.7ms)[0m  [1m[34mSELECT "hotels".* FROM "hotels" /*action='execute',application='GraphQl',controller='graphql',current_graphql_field='Query.hotels'*/[0m
+Completed 200 OK in 204ms (Views: 0.1ms | ActiveRecord: 200.6ms (2 queries, 0 cached) | GC: 0.2ms)
+
+
+Started POST "/graphql" for ::1 at 2025-12-08 22:18:20 +0300
+Processing by GraphqlController#execute as JSON
+  Parameters: {"query" => "query {\n  hotel(id: \"1\") {\n    id\n    name\n    city\n    rating\n    rooms {\n      id\n      roomNumber\n      roomType\n      price\n      capacity\n    }\n  }\n}", "graphql" => {"query" => "query {\n  hotel(id: \"1\") {\n    id\n    name\n    city\n    rating\n    rooms {\n      id\n      roomNumber\n      roomType\n      price\n      capacity\n    }\n  }\n}"}}
+  [1m[36mHotel Load (2.5ms)[0m  [1m[34mSELECT "hotels".* FROM "hotels" WHERE "hotels"."id" = 1 LIMIT 1 /*action='execute',application='GraphQl',controller='graphql',current_graphql_field='Query.hotel'*/[0m
+  ↳ app/graphql/types/query_type.rb:76:in 'Types::QueryType#hotel'
+Completed 200 OK in 42ms (Views: 0.1ms | ActiveRecord: 2.5ms (1 query, 0 cached) | GC: 0.0ms)
+
+
+Started POST "/graphql" for ::1 at 2025-12-08 22:18:25 +0300
+Processing by GraphqlController#execute as JSON
+  Parameters: {"query" => "query {\n  hotel(id: \"4\") {\n    id\n    name\n    city\n    rating\n    rooms {\n      id\n      roomNumber\n      roomType\n      price\n      capacity\n    }\n  }\n}", "graphql" => {"query" => "query {\n  hotel(id: \"4\") {\n    id\n    name\n    city\n    rating\n    rooms {\n      id\n      roomNumber\n      roomType\n      price\n      capacity\n    }\n  }\n}"}}
+  [1m[36mHotel Load (0.6ms)[0m  [1m[34mSELECT "hotels".* FROM "hotels" WHERE "hotels"."id" = 4 LIMIT 1 /*action='execute',application='GraphQl',controller='graphql',current_graphql_field='Query.hotel'*/[0m
+  ↳ app/graphql/types/query_type.rb:76:in 'Types::QueryType#hotel'
+  [1m[36mRoom Load (1.3ms)[0m  [1m[34mSELECT "rooms".* FROM "rooms" WHERE "rooms"."hotel_id" = 4 /*action='execute',application='GraphQl',controller='graphql',current_graphql_field='Hotel.rooms'*/[0m
+Completed 200 OK in 74ms (Views: 0.1ms | ActiveRecord: 28.6ms (2 queries, 0 cached) | GC: 0.0ms)
+
+
+Started POST "/graphql" for ::1 at 2025-12-08 22:18:38 +0300
+Processing by GraphqlController#execute as JSON
+  Parameters: {"query" => "query {\n  rooms {\n    id\n    roomNumber\n    roomType\n    price\n    capacity\n    hotel {\n      name\n      city\n    }\n  }\n}", "graphql" => {"query" => "query {\n  rooms {\n    id\n    roomNumber\n    roomType\n    price\n    capacity\n    hotel {\n      name\n      city\n    }\n  }\n}"}}
+  [1m[36mRoom Load (3.3ms)[0m  [1m[34mSELECT "rooms".* FROM "rooms" /*action='execute',application='GraphQl',controller='graphql',current_graphql_field='Query.rooms'*/[0m
+  [1m[36mHotel Load (0.7ms)[0m  [1m[34mSELECT "hotels".* FROM "hotels" WHERE "hotels"."id" = 4 LIMIT 1 /*action='execute',application='GraphQl',controller='graphql',current_graphql_field='Room.hotel'*/[0m
+  [1m[36mCACHE Hotel Load (0.0ms)[0m  [1m[34mSELECT "hotels".* FROM "hotels" WHERE "hotels"."id" = 4 LIMIT 1[0m
+  [1m[36mCACHE Hotel Load (0.0ms)[0m  [1m[34mSELECT "hotels".* FROM "hotels" WHERE "hotels"."id" = 4 LIMIT 1[0m
+  [1m[36mHotel Load (0.6ms)[0m  [1m[34mSELECT "hotels".* FROM "hotels" WHERE "hotels"."id" = 5 LIMIT 1 /*action='execute',application='GraphQl',controller='graphql',current_graphql_field='Room.hotel'*/[0m
+  [1m[36mCACHE Hotel Load (0.0ms)[0m  [1m[34mSELECT "hotels".* FROM "hotels" WHERE "hotels"."id" = 5 LIMIT 1[0m
+  [1m[36mHotel Load (0.3ms)[0m  [1m[34mSELECT "hotels".* FROM "hotels" WHERE "hotels"."id" = 6 LIMIT 1 /*action='execute',application='GraphQl',controller='graphql',current_graphql_field='Room.hotel'*/[0m
+  [1m[36mCACHE Hotel Load (0.0ms)[0m  [1m[34mSELECT "hotels".* FROM "hotels" WHERE "hotels"."id" = 6 LIMIT 1[0m
+Completed 200 OK in 43ms (Views: 0.1ms | ActiveRecord: 4.9ms (8 queries, 4 cached) | GC: 0.0ms)
+
+
+Started POST "/graphql" for ::1 at 2025-12-08 22:18:53 +0300
+Processing by GraphqlController#execute as JSON
+  Parameters: {"query" => "query {\n  rooms(\n    checkIn: \"2024-12-10\"\n    checkOut: \"2024-12-15\"\n    availableOnly: true\n  ) {\n    id\n    roomNumber\n    roomType\n    price\n    capacity\n    hotel {\n      name\n      city\n    }\n    available(checkIn: \"2024-12-10\", checkOut: \"2024-12-15\")\n  }\n}", "graphql" => {"query" => "query {\n  rooms(\n    checkIn: \"2024-12-10\"\n    checkOut: \"2024-12-15\"\n    availableOnly: true\n  ) {\n    id\n    roomNumber\n    roomType\n    price\n    capacity\n    hotel {\n      name\n      city\n    }\n    available(checkIn: \"2024-12-10\", checkOut: \"2024-12-15\")\n  }\n}"}}
+  [1m[36mRoom Load (6.9ms)[0m  [1m[34mSELECT "rooms".* FROM "rooms" WHERE "rooms"."id" NOT IN (SELECT "bookings"."room_id" FROM "bookings" WHERE "bookings"."room_id" IN (SELECT "rooms"."id" FROM "rooms") AND "bookings"."status" IN ('confirmed', 'checked_in') AND ((check_in <= '2024-12-10' AND check_out > '2024-12-10') OR (check_in < '2024-12-15' AND check_out >= '2024-12-15') OR (check_in >= '2024-12-10' AND check_out <= '2024-12-15'))) /*action='execute',application='GraphQl',controller='graphql',current_graphql_field='Query.rooms'*/[0m
+  [1m[36mHotel Load (0.5ms)[0m  [1m[34mSELECT "hotels".* FROM "hotels" WHERE "hotels"."id" = 4 LIMIT 1 /*action='execute',application='GraphQl',controller='graphql',current_graphql_field='Room.hotel'*/[0m
+  [1m[36mCACHE Hotel Load (0.0ms)[0m  [1m[34mSELECT "hotels".* FROM "hotels" WHERE "hotels"."id" = 4 LIMIT 1[0m
+  [1m[36mCACHE Hotel Load (0.0ms)[0m  [1m[34mSELECT "hotels".* FROM "hotels" WHERE "hotels"."id" = 4 LIMIT 1[0m
+  [1m[36mHotel Load (0.2ms)[0m  [1m[34mSELECT "hotels".* FROM "hotels" WHERE "hotels"."id" = 5 LIMIT 1 /*action='execute',application='GraphQl',controller='graphql',current_graphql_field='Room.hotel'*/[0m
+  [1m[36mCACHE Hotel Load (0.0ms)[0m  [1m[34mSELECT "hotels".* FROM "hotels" WHERE "hotels"."id" = 5 LIMIT 1[0m
+  [1m[36mHotel Load (0.2ms)[0m  [1m[34mSELECT "hotels".* FROM "hotels" WHERE "hotels"."id" = 6 LIMIT 1 /*action='execute',application='GraphQl',controller='graphql',current_graphql_field='Room.hotel'*/[0m
+  [1m[36mCACHE Hotel Load (0.0ms)[0m  [1m[34mSELECT "hotels".* FROM "hotels" WHERE "hotels"."id" = 6 LIMIT 1[0m
+  [1m[36mBooking Exists? (0.6ms)[0m  [1m[34mSELECT 1 AS one FROM "bookings" WHERE "bookings"."room_id" = 8 AND "bookings"."status" IN ('confirmed', 'checked_in') AND ((check_in <= '2024-12-10' AND check_out > '2024-12-10') OR (check_in < '2024-12-15' AND check_out >= '2024-12-15') OR (check_in >= '2024-12-10' AND check_out <= '2024-12-15')) LIMIT 1 /*action='execute',application='GraphQl',controller='graphql',current_graphql_field='Room.available'*/[0m
+  ↳ app/graphql/types/room_type.rb:29:in 'Types::RoomType#available'
+  [1m[36mBooking Exists? (0.2ms)[0m  [1m[34mSELECT 1 AS one FROM "bookings" WHERE "bookings"."room_id" = 9 AND "bookings"."status" IN ('confirmed', 'checked_in') AND ((check_in <= '2024-12-10' AND check_out > '2024-12-10') OR (check_in < '2024-12-15' AND check_out >= '2024-12-15') OR (check_in >= '2024-12-10' AND check_out <= '2024-12-15')) LIMIT 1 /*action='execute',application='GraphQl',controller='graphql',current_graphql_field='Room.available'*/[0m
+  ↳ app/graphql/types/room_type.rb:29:in 'Types::RoomType#available'
+  [1m[36mBooking Exists? (0.2ms)[0m  [1m[34mSELECT 1 AS one FROM "bookings" WHERE "bookings"."room_id" = 10 AND "bookings"."status" IN ('confirmed', 'checked_in') AND ((check_in <= '2024-12-10' AND check_out > '2024-12-10') OR (check_in < '2024-12-15' AND check_out >= '2024-12-15') OR (check_in >= '2024-12-10' AND check_out <= '2024-12-15')) LIMIT 1 /*action='execute',application='GraphQl',controller='graphql',current_graphql_field='Room.available'*/[0m
+  ↳ app/graphql/types/room_type.rb:29:in 'Types::RoomType#available'
+  [1m[36mBooking Exists? (0.2ms)[0m  [1m[34mSELECT 1 AS one FROM "bookings" WHERE "bookings"."room_id" = 11 AND "bookings"."status" IN ('confirmed', 'checked_in') AND ((check_in <= '2024-12-10' AND check_out > '2024-12-10') OR (check_in < '2024-12-15' AND check_out >= '2024-12-15') OR (check_in >= '2024-12-10' AND check_out <= '2024-12-15')) LIMIT 1 /*action='execute',application='GraphQl',controller='graphql',current_graphql_field='Room.available'*/[0m
+  ↳ app/graphql/types/room_type.rb:29:in 'Types::RoomType#available'
+  [1m[36mBooking Exists? (0.1ms)[0m  [1m[34mSELECT 1 AS one FROM "bookings" WHERE "bookings"."room_id" = 12 AND "bookings"."status" IN ('confirmed', 'checked_in') AND ((check_in <= '2024-12-10' AND check_out > '2024-12-10') OR (check_in < '2024-12-15' AND check_out >= '2024-12-15') OR (check_in >= '2024-12-10' AND check_out <= '2024-12-15')) LIMIT 1 /*action='execute',application='GraphQl',controller='graphql',current_graphql_field='Room.available'*/[0m
+  ↳ app/graphql/types/room_type.rb:29:in 'Types::RoomType#available'
+  [1m[36mBooking Exists? (0.4ms)[0m  [1m[34mSELECT 1 AS one FROM "bookings" WHERE "bookings"."room_id" = 13 AND "bookings"."status" IN ('confirmed', 'checked_in') AND ((check_in <= '2024-12-10' AND check_out > '2024-12-10') OR (check_in < '2024-12-15' AND check_out >= '2024-12-15') OR (check_in >= '2024-12-10' AND check_out <= '2024-12-15')) LIMIT 1 /*action='execute',application='GraphQl',controller='graphql',current_graphql_field='Room.available'*/[0m
+  ↳ app/graphql/types/room_type.rb:29:in 'Types::RoomType#available'
+  [1m[36mBooking Exists? (0.3ms)[0m  [1m[34mSELECT 1 AS one FROM "bookings" WHERE "bookings"."room_id" = 14 AND "bookings"."status" IN ('confirmed', 'checked_in') AND ((check_in <= '2024-12-10' AND check_out > '2024-12-10') OR (check_in < '2024-12-15' AND check_out >= '2024-12-15') OR (check_in >= '2024-12-10' AND check_out <= '2024-12-15')) LIMIT 1 /*action='execute',application='GraphQl',controller='graphql',current_graphql_field='Room.available'*/[0m
+  ↳ app/graphql/types/room_type.rb:29:in 'Types::RoomType#available'
+Completed 200 OK in 72ms (Views: 0.2ms | ActiveRecord: 14.9ms (15 queries, 4 cached) | GC: 0.0ms)
+
+
+Started GET "/" for 127.0.0.1 at 2025-12-09 08:58:42 +0300
+  [1m[35mSQL (2.1ms)[0m  [1m[35mSET search_path TO public /*application='GraphQl'*/[0m
+  [1m[36mActiveRecord::SchemaMigration Load (4.4ms)[0m  [1m[34mSELECT "schema_migrations"."version" FROM "schema_migrations" ORDER BY "schema_migrations"."version" ASC /*application='GraphQl'*/[0m
+Processing by Rails::WelcomeController#index as HTML
+  Rendering /Users/irina/.rbenv/versions/3.4.2/lib/ruby/gems/3.4.0/gems/railties-8.0.4/lib/rails/templates/rails/welcome/index.html.erb
+  Rendered /Users/irina/.rbenv/versions/3.4.2/lib/ruby/gems/3.4.0/gems/railties-8.0.4/lib/rails/templates/rails/welcome/index.html.erb (Duration: 0.3ms | GC: 0.0ms)
+Completed 200 OK in 44ms (Views: 1.8ms | ActiveRecord: 0.0ms (0 queries, 0 cached) | GC: 0.0ms)
+
+
+Started GET "/" for 127.0.0.1 at 2025-12-09 08:58:43 +0300
+Processing by Rails::WelcomeController#index as HTML
+  Rendering /Users/irina/.rbenv/versions/3.4.2/lib/ruby/gems/3.4.0/gems/railties-8.0.4/lib/rails/templates/rails/welcome/index.html.erb
+  Rendered /Users/irina/.rbenv/versions/3.4.2/lib/ruby/gems/3.4.0/gems/railties-8.0.4/lib/rails/templates/rails/welcome/index.html.erb (Duration: 0.2ms | GC: 0.0ms)
+Completed 200 OK in 36ms (Views: 0.5ms | ActiveRecord: 0.0ms (0 queries, 0 cached) | GC: 0.0ms)
+
+
+Started GET "/" for 127.0.0.1 at 2025-12-09 08:58:44 +0300
+Processing by Rails::WelcomeController#index as HTML
+  Rendering /Users/irina/.rbenv/versions/3.4.2/lib/ruby/gems/3.4.0/gems/railties-8.0.4/lib/rails/templates/rails/welcome/index.html.erb
+  Rendered /Users/irina/.rbenv/versions/3.4.2/lib/ruby/gems/3.4.0/gems/railties-8.0.4/lib/rails/templates/rails/welcome/index.html.erb (Duration: 0.5ms | GC: 0.0ms)
+Completed 200 OK in 69ms (Views: 1.4ms | ActiveRecord: 0.0ms (0 queries, 0 cached) | GC: 0.0ms)
+
+
+Started GET "/" for 127.0.0.1 at 2025-12-09 08:58:51 +0300
+Processing by Rails::WelcomeController#index as HTML
+  Rendering /Users/irina/.rbenv/versions/3.4.2/lib/ruby/gems/3.4.0/gems/railties-8.0.4/lib/rails/templates/rails/welcome/index.html.erb
+  Rendered /Users/irina/.rbenv/versions/3.4.2/lib/ruby/gems/3.4.0/gems/railties-8.0.4/lib/rails/templates/rails/welcome/index.html.erb (Duration: 1.2ms | GC: 0.0ms)
+Completed 200 OK in 40ms (Views: 2.7ms | ActiveRecord: 0.0ms (0 queries, 0 cached) | GC: 0.0ms)
+
+
+Started GET "/graphiql" for ::1 at 2025-12-09 08:59:16 +0300
+Processing by GraphiQL::Rails::EditorsController#show as HTML
+  Parameters: {"graphql_path" => "/graphql"}
+  Rendering /Users/irina/.rbenv/versions/3.4.2/lib/ruby/gems/3.4.0/gems/graphiql-rails-1.10.5/app/views/graphiql/rails/editors/show.html.erb
+  Rendered /Users/irina/.rbenv/versions/3.4.2/lib/ruby/gems/3.4.0/gems/graphiql-rails-1.10.5/app/views/graphiql/rails/editors/show.html.erb (Duration: 32.5ms | GC: 0.0ms)
+Completed 200 OK in 70ms (Views: 35.2ms | ActiveRecord: 0.0ms (0 queries, 0 cached) | GC: 0.0ms)
+
+
+Started POST "/graphql" for ::1 at 2025-12-09 08:59:17 +0300
+Processing by GraphqlController#execute as */*
+  Parameters: {"query" => "\n    query IntrospectionQuery {\n      __schema {\n        \n        queryType { name kind }\n        mutationType { name kind }\n        subscriptionType { name kind }\n        types {\n          ...FullType\n        }\n        directives {\n          name\n          description\n          \n          locations\n          args {\n            ...InputValue\n          }\n        }\n      }\n    }\n\n    fragment FullType on __Type {\n      kind\n      name\n      description\n      \n      \n      fields(includeDeprecated: true) {\n        name\n        description\n        args {\n          ...InputValue\n        }\n        type {\n          ...TypeRef\n        }\n        isDeprecated\n        deprecationReason\n      }\n      inputFields {\n        ...InputValue\n      }\n      interfaces {\n        ...TypeRef\n      }\n      enumValues(includeDeprecated: true) {\n        name\n        description\n        isDeprecated\n        deprecationReason\n      }\n      possibleTypes {\n        ...TypeRef\n      }\n    }\n\n    fragment InputValue on __InputValue {\n      name\n      description\n      type { ...TypeRef }\n      defaultValue\n      \n      \n    }\n\n    fragment TypeRef on __Type {\n      kind\n      name\n      ofType {\n        kind\n        name\n        ofType {\n          kind\n          name\n          ofType {\n            kind\n            name\n            ofType {\n              kind\n              name\n              ofType {\n                kind\n                name\n                ofType {\n                  kind\n                  name\n                  ofType {\n                    kind\n                    name\n                    ofType {\n                      kind\n                      name\n                      ofType {\n                        kind\n                        name\n                      }\n                    }\n                  }\n                }\n              }\n            }\n          }\n        }\n      }\n    }\n  ", "operationName" => "IntrospectionQuery", "graphql" => {"query" => "\n    query IntrospectionQuery {\n      __schema {\n        \n        queryType { name kind }\n        mutationType { name kind }\n        subscriptionType { name kind }\n        types {\n          ...FullType\n        }\n        directives {\n          name\n          description\n          \n          locations\n          args {\n            ...InputValue\n          }\n        }\n      }\n    }\n\n    fragment FullType on __Type {\n      kind\n      name\n      description\n      \n      \n      fields(includeDeprecated: true) {\n        name\n        description\n        args {\n          ...InputValue\n        }\n        type {\n          ...TypeRef\n        }\n        isDeprecated\n        deprecationReason\n      }\n      inputFields {\n        ...InputValue\n      }\n      interfaces {\n        ...TypeRef\n      }\n      enumValues(includeDeprecated: true) {\n        name\n        description\n        isDeprecated\n        deprecationReason\n      }\n      possibleTypes {\n        ...TypeRef\n      }\n    }\n\n    fragment InputValue on __InputValue {\n      name\n      description\n      type { ...TypeRef }\n      defaultValue\n      \n      \n    }\n\n    fragment TypeRef on __Type {\n      kind\n      name\n      ofType {\n        kind\n        name\n        ofType {\n          kind\n          name\n          ofType {\n            kind\n            name\n            ofType {\n              kind\n              name\n              ofType {\n                kind\n                name\n                ofType {\n                  kind\n                  name\n                  ofType {\n                    kind\n                    name\n                    ofType {\n                      kind\n                      name\n                      ofType {\n                        kind\n                        name\n                      }\n                    }\n                  }\n                }\n              }\n            }\n          }\n        }\n      }\n    }\n  ", "operationName" => "IntrospectionQuery"}}
+Interface `Node` hidden because it has no visible implementers
+Completed 200 OK in 193ms (Views: 0.8ms | ActiveRecord: 0.0ms (0 queries, 0 cached) | GC: 20.1ms)
+
+
+Started POST "/graphql" for ::1 at 2025-12-09 08:59:30 +0300
+Processing by GraphqlController#execute as JSON
+  Parameters: {"query" => "query {\n  hotels {\n    id\n    name\n    address\n    city\n    country\n    rating\n  }\n}", "graphql" => {"query" => "query {\n  hotels {\n    id\n    name\n    address\n    city\n    country\n    rating\n  }\n}"}}
+  [1m[35mSQL (0.6ms)[0m  [1m[35mSET search_path TO public /*action='execute',application='GraphQl',controller='graphql',current_graphql_field='Query.hotels'*/[0m
+  [1m[36mHotel Load (70.4ms)[0m  [1m[34mSELECT "hotels".* FROM "hotels" /*action='execute',application='GraphQl',controller='graphql',current_graphql_field='Query.hotels'*/[0m
+Completed 200 OK in 150ms (Views: 0.1ms | ActiveRecord: 111.0ms (2 queries, 0 cached) | GC: 2.9ms)
+
+
+Started POST "/graphql" for ::1 at 2025-12-09 08:59:51 +0300
+Processing by GraphqlController#execute as JSON
+  Parameters: {"query" => "query {\n  hotel(id: \"4\") {\n    id\n    name\n    city\n    rating\n    rooms {\n      id\n      roomNumber\n      roomType\n      price\n      capacity\n    }\n  }\n}", "graphql" => {"query" => "query {\n  hotel(id: \"4\") {\n    id\n    name\n    city\n    rating\n    rooms {\n      id\n      roomNumber\n      roomType\n      price\n      capacity\n    }\n  }\n}"}}
+  [1m[36mHotel Load (29.7ms)[0m  [1m[34mSELECT "hotels".* FROM "hotels" WHERE "hotels"."id" = 4 LIMIT 1 /*action='execute',application='GraphQl',controller='graphql',current_graphql_field='Query.hotel'*/[0m
+  ↳ app/graphql/types/query_type.rb:76:in 'Types::QueryType#hotel'
+  [1m[36mRoom Load (0.7ms)[0m  [1m[34mSELECT "rooms".* FROM "rooms" WHERE "rooms"."hotel_id" = 4 /*action='execute',application='GraphQl',controller='graphql',current_graphql_field='Hotel.rooms'*/[0m
+Completed 200 OK in 126ms (Views: 0.4ms | ActiveRecord: 40.1ms (2 queries, 0 cached) | GC: 21.2ms)
+
+
+Started POST "/graphql" for ::1 at 2025-12-09 09:00:55 +0300
+Processing by GraphqlController#execute as JSON
+  Parameters: {"query" => "mutation {\n  createGuest(\n    firstName: \"Петр\"\n    lastName: \"Петров\"\n    email: \"petr@example.com\"\n    phone: \"+7-900-555-1234\"\n  ) {\n    guest {\n      id\n      fullName\n      email\n      phone\n    }\n    errors\n  }\n}", "graphql" => {"query" => "mutation {\n  createGuest(\n    firstName: \"Петр\"\n    lastName: \"Петров\"\n    email: \"petr@example.com\"\n    phone: \"+7-900-555-1234\"\n  ) {\n    guest {\n      id\n      fullName\n      email\n      phone\n    }\n    errors\n  }\n}"}}
+Completed 200 OK in 53ms (Views: 1.0ms | ActiveRecord: 0.0ms (0 queries, 0 cached) | GC: 5.3ms)
+
+
+Started GET "/graphiql" for ::1 at 2025-12-09 09:03:39 +0300
+  [1m[35mSQL (0.4ms)[0m  [1m[35mSET search_path TO public /*application='GraphQl'*/[0m
+  [1m[36mActiveRecord::SchemaMigration Load (1.2ms)[0m  [1m[34mSELECT "schema_migrations"."version" FROM "schema_migrations" ORDER BY "schema_migrations"."version" ASC /*application='GraphQl'*/[0m
+Processing by GraphiQL::Rails::EditorsController#show as HTML
+  Parameters: {"graphql_path" => "/graphql"}
+  Rendering /Users/irina/.rbenv/versions/3.4.2/lib/ruby/gems/3.4.0/gems/graphiql-rails-1.10.5/app/views/graphiql/rails/editors/show.html.erb
+  Rendered /Users/irina/.rbenv/versions/3.4.2/lib/ruby/gems/3.4.0/gems/graphiql-rails-1.10.5/app/views/graphiql/rails/editors/show.html.erb (Duration: 11.2ms | GC: 0.0ms)
+Completed 200 OK in 44ms (Views: 12.8ms | ActiveRecord: 0.0ms (0 queries, 0 cached) | GC: 0.0ms)
+
+
+Started POST "/graphql" for ::1 at 2025-12-09 09:03:40 +0300
+Processing by GraphqlController#execute as */*
+  Parameters: {"query" => "\n    query IntrospectionQuery {\n      __schema {\n        \n        queryType { name kind }\n        mutationType { name kind }\n        subscriptionType { name kind }\n        types {\n          ...FullType\n        }\n        directives {\n          name\n          description\n          \n          locations\n          args {\n            ...InputValue\n          }\n        }\n      }\n    }\n\n    fragment FullType on __Type {\n      kind\n      name\n      description\n      \n      \n      fields(includeDeprecated: true) {\n        name\n        description\n        args {\n          ...InputValue\n        }\n        type {\n          ...TypeRef\n        }\n        isDeprecated\n        deprecationReason\n      }\n      inputFields {\n        ...InputValue\n      }\n      interfaces {\n        ...TypeRef\n      }\n      enumValues(includeDeprecated: true) {\n        name\n        description\n        isDeprecated\n        deprecationReason\n      }\n      possibleTypes {\n        ...TypeRef\n      }\n    }\n\n    fragment InputValue on __InputValue {\n      name\n      description\n      type { ...TypeRef }\n      defaultValue\n      \n      \n    }\n\n    fragment TypeRef on __Type {\n      kind\n      name\n      ofType {\n        kind\n        name\n        ofType {\n          kind\n          name\n          ofType {\n            kind\n            name\n            ofType {\n              kind\n              name\n              ofType {\n                kind\n                name\n                ofType {\n                  kind\n                  name\n                  ofType {\n                    kind\n                    name\n                    ofType {\n                      kind\n                      name\n                      ofType {\n                        kind\n                        name\n                      }\n                    }\n                  }\n                }\n              }\n            }\n          }\n        }\n      }\n    }\n  ", "operationName" => "IntrospectionQuery", "graphql" => {"query" => "\n    query IntrospectionQuery {\n      __schema {\n        \n        queryType { name kind }\n        mutationType { name kind }\n        subscriptionType { name kind }\n        types {\n          ...FullType\n        }\n        directives {\n          name\n          description\n          \n          locations\n          args {\n            ...InputValue\n          }\n        }\n      }\n    }\n\n    fragment FullType on __Type {\n      kind\n      name\n      description\n      \n      \n      fields(includeDeprecated: true) {\n        name\n        description\n        args {\n          ...InputValue\n        }\n        type {\n          ...TypeRef\n        }\n        isDeprecated\n        deprecationReason\n      }\n      inputFields {\n        ...InputValue\n      }\n      interfaces {\n        ...TypeRef\n      }\n      enumValues(includeDeprecated: true) {\n        name\n        description\n        isDeprecated\n        deprecationReason\n      }\n      possibleTypes {\n        ...TypeRef\n      }\n    }\n\n    fragment InputValue on __InputValue {\n      name\n      description\n      type { ...TypeRef }\n      defaultValue\n      \n      \n    }\n\n    fragment TypeRef on __Type {\n      kind\n      name\n      ofType {\n        kind\n        name\n        ofType {\n          kind\n          name\n          ofType {\n            kind\n            name\n            ofType {\n              kind\n              name\n              ofType {\n                kind\n                name\n                ofType {\n                  kind\n                  name\n                  ofType {\n                    kind\n                    name\n                    ofType {\n                      kind\n                      name\n                      ofType {\n                        kind\n                        name\n                      }\n                    }\n                  }\n                }\n              }\n            }\n          }\n        }\n      }\n    }\n  ", "operationName" => "IntrospectionQuery"}}
+Started GET "/favicon.ico" for ::1 at 2025-12-09 09:03:40 +0300
+  
+ActionController::RoutingError (No route matches [GET] "/favicon.ico"):
+  
+Interface `Node` hidden because it has no visible implementers
+Completed 200 OK in 331ms (Views: 1.0ms | ActiveRecord: 0.0ms (0 queries, 0 cached) | GC: 17.3ms)
+
+
+Started POST "/graphql" for ::1 at 2025-12-09 09:03:43 +0300
+Processing by GraphqlController#execute as JSON
+  Parameters: {"query" => "mutation {\n  createGuest(\n    firstName: \"Петр\"\n    lastName: \"Петров\"\n    email: \"petr@example.com\"\n    phone: \"+7-900-555-1234\"\n  ) {\n    guest {\n      id\n      fullName\n      email\n      phone\n    }\n    errors\n  }\n}", "graphql" => {"query" => "mutation {\n  createGuest(\n    firstName: \"Петр\"\n    lastName: \"Петров\"\n    email: \"petr@example.com\"\n    phone: \"+7-900-555-1234\"\n  ) {\n    guest {\n      id\n      fullName\n      email\n      phone\n    }\n    errors\n  }\n}"}}
+  [1m[35mSQL (0.1ms)[0m  [1m[35mSET search_path TO public /*action='execute',application='GraphQl',controller='graphql',current_graphql_field='Mutation.createGuest'*/[0m
+  ↳ app/graphql/mutations/create_guest.rb:16:in 'Mutations::CreateGuest#resolve'
+  [1m[36mTRANSACTION (0.1ms)[0m  [1m[35mBEGIN /*action='execute',application='GraphQl',controller='graphql',current_graphql_field='Mutation.createGuest'*/[0m
+  ↳ app/graphql/mutations/create_guest.rb:23:in 'Mutations::CreateGuest#resolve'
+  [1m[36mGuest Create (6.2ms)[0m  [1m[32mINSERT INTO "guests" ("first_name", "last_name", "email", "phone", "created_at", "updated_at") VALUES ('Петр', 'Петров', 'petr@example.com', '+7-900-555-1234', '2025-12-09 06:03:43.754724', '2025-12-09 06:03:43.754724') RETURNING "id" /*action='execute',application='GraphQl',controller='graphql',current_graphql_field='Mutation.createGuest'*/[0m
+  ↳ app/graphql/mutations/create_guest.rb:23:in 'Mutations::CreateGuest#resolve'
+  [1m[36mTRANSACTION (1.7ms)[0m  [1m[35mCOMMIT /*action='execute',application='GraphQl',controller='graphql',current_graphql_field='Mutation.createGuest'*/[0m
+  ↳ app/graphql/mutations/create_guest.rb:23:in 'Mutations::CreateGuest#resolve'
+Completed 200 OK in 102ms (Views: 0.1ms | ActiveRecord: 29.4ms (2 queries, 0 cached) | GC: 3.6ms)
+
+
+Started POST "/graphql" for ::1 at 2025-12-09 09:04:02 +0300
+Processing by GraphqlController#execute as JSON
+  Parameters: {"query" => "mutation {\n  createBooking(\n    roomId: \"2\"\n    guestEmail: \"newguest@example.com\"\n    firstName: \"Анна\"\n    lastName: \"Смирнова\"\n    phone: \"+7-900-666-7890\"\n    checkIn: \"2024-12-20\"\n    checkOut: \"2024-12-22\"\n    status: \"confirmed\"\n  ) {\n    booking {\n      id\n      checkIn\n      checkOut\n      status\n      totalPrice\n      nights\n      guest {\n        id\n        fullName\n        email\n      }\n    }\n    errors\n  }\n}", "graphql" => {"query" => "mutation {\n  createBooking(\n    roomId: \"2\"\n    guestEmail: \"newguest@example.com\"\n    firstName: \"Анна\"\n    lastName: \"Смирнова\"\n    phone: \"+7-900-666-7890\"\n    checkIn: \"2024-12-20\"\n    checkOut: \"2024-12-22\"\n    status: \"confirmed\"\n  ) {\n    booking {\n      id\n      checkIn\n      checkOut\n      status\n      totalPrice\n      nights\n      guest {\n        id\n        fullName\n        email\n      }\n    }\n    errors\n  }\n}"}}
+  [1m[36mRoom Load (2.0ms)[0m  [1m[34mSELECT "rooms".* FROM "rooms" WHERE "rooms"."id" = 2 LIMIT 1 /*action='execute',application='GraphQl',controller='graphql',current_graphql_field='Mutation.createBooking'*/[0m
+  ↳ app/graphql/mutations/create_booking.rb:21:in 'Mutations::CreateBooking#resolve'
+Completed 200 OK in 126ms (Views: 0.1ms | ActiveRecord: 39.7ms (1 query, 0 cached) | GC: 17.3ms)
+
+
+Started POST "/graphql" for ::1 at 2025-12-09 09:04:18 +0300
+Processing by GraphqlController#execute as JSON
+  Parameters: {"query" => "mutation {\n  updateBooking(\n    id: \"1\"\n    checkIn: \"2024-12-22\"\n    checkOut: \"2024-12-27\"\n  ) {\n    booking {\n      id\n      checkIn\n      checkOut\n      totalPrice\n      nights\n    }\n    errors\n  }\n}", "graphql" => {"query" => "mutation {\n  updateBooking(\n    id: \"1\"\n    checkIn: \"2024-12-22\"\n    checkOut: \"2024-12-27\"\n  ) {\n    booking {\n      id\n      checkIn\n      checkOut\n      totalPrice\n      nights\n    }\n    errors\n  }\n}"}}
+  [1m[36mBooking Load (4.6ms)[0m  [1m[34mSELECT "bookings".* FROM "bookings" WHERE "bookings"."id" = 1 LIMIT 1 /*action='execute',application='GraphQl',controller='graphql',current_graphql_field='Mutation.updateBooking'*/[0m
+  ↳ app/graphql/mutations/update_booking.rb:16:in 'Mutations::UpdateBooking#resolve'
+Completed 200 OK in 82ms (Views: 0.4ms | ActiveRecord: 24.3ms (1 query, 0 cached) | GC: 7.6ms)
+
+
+Started POST "/graphql" for ::1 at 2025-12-09 09:04:23 +0300
+Processing by GraphqlController#execute as JSON
+  Parameters: {"query" => "mutation {\n  updateBooking(\n    id: \"2\"\n    checkIn: \"2024-12-22\"\n    checkOut: \"2024-12-27\"\n  ) {\n    booking {\n      id\n      checkIn\n      checkOut\n      totalPrice\n      nights\n    }\n    errors\n  }\n}", "graphql" => {"query" => "mutation {\n  updateBooking(\n    id: \"2\"\n    checkIn: \"2024-12-22\"\n    checkOut: \"2024-12-27\"\n  ) {\n    booking {\n      id\n      checkIn\n      checkOut\n      totalPrice\n      nights\n    }\n    errors\n  }\n}"}}
+  [1m[36mBooking Load (1.2ms)[0m  [1m[34mSELECT "bookings".* FROM "bookings" WHERE "bookings"."id" = 2 LIMIT 1 /*action='execute',application='GraphQl',controller='graphql',current_graphql_field='Mutation.updateBooking'*/[0m
+  ↳ app/graphql/mutations/update_booking.rb:16:in 'Mutations::UpdateBooking#resolve'
+Completed 200 OK in 45ms (Views: 0.1ms | ActiveRecord: 1.2ms (1 query, 0 cached) | GC: 4.0ms)
+
+
+Started POST "/graphql" for ::1 at 2025-12-09 09:05:26 +0300
+Processing by GraphqlController#execute as JSON
+  Parameters: {"query" => "query {\n  bookings {\n    id\n  }\n}", "graphql" => {"query" => "query {\n  bookings {\n    id\n  }\n}"}}
+  [1m[36mBooking Load (22.7ms)[0m  [1m[34mSELECT "bookings".* FROM "bookings" ORDER BY "bookings"."created_at" DESC /*action='execute',application='GraphQl',controller='graphql',current_graphql_field='Query.bookings'*/[0m
+Completed 200 OK in 82ms (Views: 0.5ms | ActiveRecord: 28.6ms (1 query, 0 cached) | GC: 7.3ms)
+
+
+Started GET "/graphiql" for ::1 at 2025-12-09 09:07:01 +0300
+Processing by GraphiQL::Rails::EditorsController#show as HTML
+  Parameters: {"graphql_path" => "/graphql"}
+  Rendering /Users/irina/.rbenv/versions/3.4.2/lib/ruby/gems/3.4.0/gems/graphiql-rails-1.10.5/app/views/graphiql/rails/editors/show.html.erb
+  Rendered /Users/irina/.rbenv/versions/3.4.2/lib/ruby/gems/3.4.0/gems/graphiql-rails-1.10.5/app/views/graphiql/rails/editors/show.html.erb (Duration: 11.9ms | GC: 3.0ms)
+Completed 200 OK in 43ms (Views: 13.7ms | ActiveRecord: 0.0ms (0 queries, 0 cached) | GC: 3.0ms)
+
+
+Started POST "/graphql" for ::1 at 2025-12-09 09:07:01 +0300
+Processing by GraphqlController#execute as */*
+  Parameters: {"query" => "\n    query IntrospectionQuery {\n      __schema {\n        \n        queryType { name kind }\n        mutationType { name kind }\n        subscriptionType { name kind }\n        types {\n          ...FullType\n        }\n        directives {\n          name\n          description\n          \n          locations\n          args {\n            ...InputValue\n          }\n        }\n      }\n    }\n\n    fragment FullType on __Type {\n      kind\n      name\n      description\n      \n      \n      fields(includeDeprecated: true) {\n        name\n        description\n        args {\n          ...InputValue\n        }\n        type {\n          ...TypeRef\n        }\n        isDeprecated\n        deprecationReason\n      }\n      inputFields {\n        ...InputValue\n      }\n      interfaces {\n        ...TypeRef\n      }\n      enumValues(includeDeprecated: true) {\n        name\n        description\n        isDeprecated\n        deprecationReason\n      }\n      possibleTypes {\n        ...TypeRef\n      }\n    }\n\n    fragment InputValue on __InputValue {\n      name\n      description\n      type { ...TypeRef }\n      defaultValue\n      \n      \n    }\n\n    fragment TypeRef on __Type {\n      kind\n      name\n      ofType {\n        kind\n        name\n        ofType {\n          kind\n          name\n          ofType {\n            kind\n            name\n            ofType {\n              kind\n              name\n              ofType {\n                kind\n                name\n                ofType {\n                  kind\n                  name\n                  ofType {\n                    kind\n                    name\n                    ofType {\n                      kind\n                      name\n                      ofType {\n                        kind\n                        name\n                      }\n                    }\n                  }\n                }\n              }\n            }\n          }\n        }\n      }\n    }\n  ", "operationName" => "IntrospectionQuery", "graphql" => {"query" => "\n    query IntrospectionQuery {\n      __schema {\n        \n        queryType { name kind }\n        mutationType { name kind }\n        subscriptionType { name kind }\n        types {\n          ...FullType\n        }\n        directives {\n          name\n          description\n          \n          locations\n          args {\n            ...InputValue\n          }\n        }\n      }\n    }\n\n    fragment FullType on __Type {\n      kind\n      name\n      description\n      \n      \n      fields(includeDeprecated: true) {\n        name\n        description\n        args {\n          ...InputValue\n        }\n        type {\n          ...TypeRef\n        }\n        isDeprecated\n        deprecationReason\n      }\n      inputFields {\n        ...InputValue\n      }\n      interfaces {\n        ...TypeRef\n      }\n      enumValues(includeDeprecated: true) {\n        name\n        description\n        isDeprecated\n        deprecationReason\n      }\n      possibleTypes {\n        ...TypeRef\n      }\n    }\n\n    fragment InputValue on __InputValue {\n      name\n      description\n      type { ...TypeRef }\n      defaultValue\n      \n      \n    }\n\n    fragment TypeRef on __Type {\n      kind\n      name\n      ofType {\n        kind\n        name\n        ofType {\n          kind\n          name\n          ofType {\n            kind\n            name\n            ofType {\n              kind\n              name\n              ofType {\n                kind\n                name\n                ofType {\n                  kind\n                  name\n                  ofType {\n                    kind\n                    name\n                    ofType {\n                      kind\n                      name\n                      ofType {\n                        kind\n                        name\n                      }\n                    }\n                  }\n                }\n              }\n            }\n          }\n        }\n      }\n    }\n  ", "operationName" => "IntrospectionQuery"}}
+Interface `Node` hidden because it has no visible implementers
+Completed 200 OK in 72ms (Views: 1.3ms | ActiveRecord: 0.0ms (0 queries, 0 cached) | GC: 7.3ms)
+
+
+Started POST "/graphql" for ::1 at 2025-12-09 09:07:18 +0300
+Processing by GraphqlController#execute as JSON
+  Parameters: {"query" => "query {\n  rooms {\n    id\n  }\n}", "graphql" => {"query" => "query {\n  rooms {\n    id\n  }\n}"}}
+  [1m[36mRoom Load (14.8ms)[0m  [1m[34mSELECT "rooms".* FROM "rooms" /*action='execute',application='GraphQl',controller='graphql',current_graphql_field='Query.rooms'*/[0m
+Completed 200 OK in 78ms (Views: 0.2ms | ActiveRecord: 22.2ms (1 query, 0 cached) | GC: 3.6ms)
+
+
+Started POST "/graphql" for ::1 at 2025-12-09 09:08:07 +0300
+Processing by GraphqlController#execute as JSON
+  Parameters: {"query" => "mutation {\n  createGuest(\n    firstName: \"Irina\"\n    lastName: \"Safonova\"\n    email: \"safonova@example.com\"\n    phone: \"+7-900-123-4567\"\n  ) {\n    guest {\n      id\n      fullName\n      email\n    }\n    errors\n  }\n}", "graphql" => {"query" => "mutation {\n  createGuest(\n    firstName: \"Irina\"\n    lastName: \"Safonova\"\n    email: \"safonova@example.com\"\n    phone: \"+7-900-123-4567\"\n  ) {\n    guest {\n      id\n      fullName\n      email\n    }\n    errors\n  }\n}"}}
+  [1m[36mTRANSACTION (7.1ms)[0m  [1m[35mBEGIN /*action='execute',application='GraphQl',controller='graphql',current_graphql_field='Mutation.createGuest'*/[0m
+  ↳ app/graphql/mutations/create_guest.rb:23:in 'Mutations::CreateGuest#resolve'
+  [1m[36mGuest Create (20.8ms)[0m  [1m[32mINSERT INTO "guests" ("first_name", "last_name", "email", "phone", "created_at", "updated_at") VALUES ('Irina', 'Safonova', 'safonova@example.com', '+7-900-123-4567', '2025-12-09 06:08:07.218666', '2025-12-09 06:08:07.218666') RETURNING "id" /*action='execute',application='GraphQl',controller='graphql',current_graphql_field='Mutation.createGuest'*/[0m
+  ↳ app/graphql/mutations/create_guest.rb:23:in 'Mutations::CreateGuest#resolve'
+  [1m[36mTRANSACTION (0.5ms)[0m  [1m[35mCOMMIT /*action='execute',application='GraphQl',controller='graphql',current_graphql_field='Mutation.createGuest'*/[0m
+  ↳ app/graphql/mutations/create_guest.rb:23:in 'Mutations::CreateGuest#resolve'
+Completed 200 OK in 64ms (Views: 0.7ms | ActiveRecord: 28.4ms (1 query, 0 cached) | GC: 0.0ms)
+
+
+Started POST "/graphql" for ::1 at 2025-12-09 09:08:52 +0300
+Processing by GraphqlController#execute as JSON
+  Parameters: {"query" => "query {\n  guests {\n    id,\n    fullName\n  }\n}", "graphql" => {"query" => "query {\n  guests {\n    id,\n    fullName\n  }\n}"}}
+  [1m[36mGuest Load (27.9ms)[0m  [1m[34mSELECT "guests".* FROM "guests" /*action='execute',application='GraphQl',controller='graphql',current_graphql_field='Query.guests'*/[0m
+Completed 200 OK in 69ms (Views: 1.0ms | ActiveRecord: 27.9ms (1 query, 0 cached) | GC: 0.0ms)
+
+
