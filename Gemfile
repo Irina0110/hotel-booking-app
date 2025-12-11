@@ -18,7 +18,7 @@ gem "stimulus-rails"
 gem "jbuilder"
 
 # GraphQL for Rails
-gem "graphql", "~> 2.0"
+gem "graphql", "~> 2.5"
 gem "graphiql-rails", group: [:development]
 
 # Use Active Model has_secure_password [https://guides.rubyonrails.org/active_model_basics.html#securepassword]
